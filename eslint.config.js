@@ -1,6 +1,7 @@
 // Lint and the architecture rules. Every rule named in AGENTS.md lives here, and each one has a
 // canary in scripts/architecture.test.ts that must keep failing.
 import js from "@eslint/js";
+import reactHooks from "eslint-plugin-react-hooks";
 import tseslint from "typescript-eslint";
 
 const ENGINE = "packages/engine/src";
@@ -11,10 +12,27 @@ const EXACT = "exact-arithmetic: quantities are Rational or decimal strings, nev
 const NO_SQL =
   "api-has-no-sql: the API calls @plimsoll/db, where every query is tested for isolation.";
 
+const WEB_API =
+  "web-uses-the-api: the web app reads and writes through the public API only, in src/lib/api.ts " +
+  "and the sign-in actions.";
+const COLOURS =
+  "no-raw-colours: colours are tokens in packages/ui/src/tokens.css, and styles are classes.";
+const COLOUR = "#([0-9a-fA-F]{3,4}){1,2}\\b|\\b(rgb|hsl|hwb|lab|lch|oklab|oklch|color)a?\\(";
+
 const banned = (names, message) => names.map((name) => ({ name, message }));
 
 export default tseslint.config(
-  { ignores: ["**/node_modules", "**/coverage", "**/dist", "**/.data"] },
+  {
+    ignores: [
+      "**/node_modules",
+      "**/coverage",
+      "**/dist",
+      "**/.data",
+      "**/.next",
+      "**/next-env.d.ts",
+      "**/api-types.ts",
+    ],
+  },
   js.configs.recommended,
   ...tseslint.configs.strictTypeChecked,
   {
@@ -78,7 +96,38 @@ export default tseslint.config(
     },
   },
   {
-    files: ["packages/*/test/**/*.ts", "apps/*/test/**/*.ts", "scripts/**/*.ts"],
+    files: ["apps/web/src/**/*.{ts,tsx}", "packages/ui/src/**/*.{ts,tsx}"],
+    plugins: { "react-hooks": reactHooks },
+    rules: {
+      ...reactHooks.configs.recommended.rules,
+      "no-restricted-globals": ["error", ...banned(["fetch", "XMLHttpRequest"], WEB_API)],
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            { regex: "^(@plimsoll/(db|api)|pg$)|/(packages/db|apps/api)/", message: WEB_API },
+          ],
+        },
+      ],
+      "no-restricted-syntax": [
+        "error",
+        { selector: `Literal[value=/${COLOUR}/]`, message: COLOURS },
+        { selector: `TemplateElement[value.raw=/${COLOUR}/]`, message: COLOURS },
+        { selector: "JSXAttribute[name.name='style']", message: COLOURS },
+      ],
+    },
+  },
+  {
+    files: ["apps/web/src/lib/api.ts", "apps/web/src/app/sign-in/actions.ts"],
+    rules: { "no-restricted-globals": "off" },
+  },
+  {
+    files: [
+      "packages/*/test/**/*.ts",
+      "apps/*/test/**/*.ts",
+      "apps/web/e2e/**/*.ts",
+      "scripts/**/*.ts",
+    ],
     rules: { "@typescript-eslint/no-non-null-assertion": "off" },
   },
   {

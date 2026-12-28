@@ -32,6 +32,9 @@ const CUSTOMERS = [
   ["C-106", "Fennelgate Paper"],
 ] as const;
 
+/** Some customers ship more than others. */
+const SHARES = [0, 1, 0, 2, 3, 0, 4, 1, 5, 3];
+
 type Leg = readonly [mode: string, category: string, km: number];
 const LORRY = "hgv-non-refrigerated-all-diesel/articulated-over-33t/average-laden";
 const RIGID = "hgv-non-refrigerated-all-diesel/rigid-over-7.5-tonnes-17-tonnes/average-laden";
@@ -91,7 +94,8 @@ interface Row {
 /** The nth shipment, always the same. Neighbours differ in customer, route and weight. */
 function lines({ n, day, tonnes, legs }: Row): string[] {
   const route = ROUTES[(n * 5 + Math.floor(n / 6)) % ROUTES.length];
-  const [ref, name] = CUSTOMERS[((n * n + 3 * n) % 11) % CUSTOMERS.length] ?? CUSTOMERS[0];
+  const [ref, name] =
+    CUSTOMERS[SHARES[(n * 3 + Math.floor(n / 10)) % SHARES.length] ?? 0] ?? CUSTOMERS[0];
   if (!route) throw new Error("no such route");
   return route.legs
     .slice(0, legs)

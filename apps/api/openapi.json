@@ -501,6 +501,11 @@
           "destination": {
             "type": "string"
           },
+          "wtwCo2eKg": {
+            "type": ["string", "null"],
+            "example": "974.047200",
+            "description": "Null unless every leg has a total"
+          },
           "legs": {
             "type": "array",
             "items": {
@@ -591,7 +596,16 @@
             }
           }
         },
-        "required": ["id", "externalId", "seq", "customer", "origin", "destination", "legs"]
+        "required": [
+          "id",
+          "externalId",
+          "seq",
+          "customer",
+          "origin",
+          "destination",
+          "wtwCo2eKg",
+          "legs"
+        ]
       },
       "LineageAmount": {
         "type": ["object", "null"],

@@ -1,6 +1,11 @@
 pnpm-lock.yaml
 coverage
 dist
+.next
+next-env.d.ts
+test-results
+playwright-report
+apps/web/src/lib/api-types.ts
 .data
 *.md
 packages/factors/data
