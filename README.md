@@ -23,12 +23,12 @@ Every line below is enforced by a test or check that runs in CI.
 - **Differences are explained.** Two reports can be compared leg by leg: activity corrected, factor changed, method changed, added or removed. The listed differences add up to the change in the total.
 - **An append-only ledger.** The database refuses updates and deletes, also from the role that owns the tables. Refusals and removals are entries too.
 - **Tenants kept apart by the database**, with forced row-level security tested as the application's own role ([ADR 6](docs/adr/0006-isolate-tenants-in-the-database.md)).
-- **An API with a contract** ([openapi.json](apps/api/openapi.json)): sign in, send shipments, and read totals, changes and lineage, now or as of an earlier moment. A test suite built from the contract tries every operation without a session and as another tenant ([ADR 8](docs/adr/0008-sessions-in-the-database.md)).
+- **An API with a contract** ([openapi.json](apps/api/openapi.json)): sign in, send shipments, and read totals, the shipments behind them, changes and lineage, now or as of an earlier moment. A test suite built from the contract tries every operation without a session and as another tenant ([ADR 8](docs/adr/0008-sessions-in-the-database.md)).
 - **Recalculation in the background.** It survives a crash of its worker, and its changes appear together or not at all ([ADR 9](docs/adr/0009-queue-jobs-in-postgresql.md)).
 - **CSV imports that can be repeated.** The file is read as a stream. A shipment with a faulty row is rejected as a whole and listed by line and column; the others are saved. Importing the file again changes nothing ([ADR 10](docs/adr/0010-stage-imports-in-the-database.md)).
 - **Fast totals for any point in time**, from summary rows that a random-history test compares with the entries ([ADR 11](docs/adr/0011-summarise-as-differences.md)).
 
-Measured on a laptop with 100,000 legs: about 74,000 legs imported and calculated per minute, and totals by customer in 68 ms (p95). [Hardware, targets and misses](docs/performance/README.md).
+Measured on a laptop with 100,000 legs: 74,000 and 112,000 legs imported and calculated per minute in two runs, and totals by customer in 61 ms (p95). [Hardware, targets and misses](docs/performance/README.md).
 
 ## One leg, end to end
 
@@ -53,13 +53,14 @@ pnpm install
 pnpm test
 python tools/check_vectors.py
 
-pnpm --filter @plimsoll/api dev   # a local database with the published factors, and the API
+pnpm --filter @plimsoll/api dev   # a local database with invented shipments and the published factors, and the API
 ```
 
 ## Limitations
 
+- The ledger is append-only for the application. The owner of the database can still switch its triggers off, and the demonstration data does so to set its publication times back.
 - Sign-in attempts are not rate limited yet, so the API should not face the internet.
-- Publishing a correction of 100,000 legs locks the ledger for about 25 seconds, and new shipments wait. [Performance](docs/performance/README.md) lists this and one other missed target.
+- Publishing a correction of 100,000 legs locks the ledger for 21 to 25 seconds, and new shipments wait. [Performance](docs/performance/README.md) lists this and one other missed target.
 - The bundled factors are national averages, so every result that uses them is graded `default`, the lowest of the three data-quality grades.
 - There are no bundled factors for hubs, inland waterways, or electric and plug-in vans. Those legs are refused unless a user supplies a factor.
 - US EPA factors cover fuel burnt only, so they never produce a full total.

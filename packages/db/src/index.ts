@@ -1,5 +1,6 @@
 export { createDatabase, createRoles } from "./bootstrap.ts";
 export * from "./auth.ts";
+export * from "./browse.ts";
 export * from "./calc-runs.ts";
 export * from "./client.ts";
 export { LedgerError, type LedgerErrorCode } from "./errors.ts";
@@ -8,11 +9,34 @@ export type { Published } from "./ledger.ts";
 export * from "./imports.ts";
 export * from "./jobs.ts";
 export { migrate } from "./migrate.ts";
-export * from "./reports.ts";
+export {
+  type Cause,
+  CAUSES,
+  type Change,
+  type ChangeReport,
+  changes,
+  type ChangeSide,
+  emissions,
+  type EmissionsQuery,
+  type EmissionsReport,
+  emissionsSql,
+  factorSets,
+  type FactorSetSummary,
+  type Grouping,
+  GROUPINGS,
+  type Lineage,
+  lineage,
+  type LineageAmount,
+  type LineageLeg,
+  seqAt,
+  summarySql,
+  type Totals,
+} from "./reports.ts";
 export {
   createTenant,
   type LegInput,
   type SavedShipment,
   saveShipment,
   type ShipmentInput,
+  tenantName,
 } from "./shipments.ts";

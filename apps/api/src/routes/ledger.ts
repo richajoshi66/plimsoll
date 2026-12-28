@@ -4,6 +4,8 @@ import {
   emissions,
   factorSets,
   lineage,
+  listPublications,
+  listShipments,
   type Pool,
   saveShipment,
   seqAt,
@@ -39,6 +41,53 @@ export function ledgerRoutes(api: Api, pool: Pool): void {
     async (c) => {
       const { tenantId, userId } = c.get("session");
       return c.json(await saveShipment(pool, tenantId, c.req.valid("json"), userId), 200);
+    },
+  );
+
+  api.openapi(
+    createRoute({
+      method: "get",
+      path: "/shipments",
+      summary: "The shipments behind a total, largest first",
+      description:
+        "With a filter on mode or date, a shipment shows only the legs that match, so the rows " +
+        "add up to the group of the emissions report with the same filter.",
+      request: { query: schema.ShipmentsQuery },
+      responses: {
+        200: json(schema.ShipmentList, "One page"),
+        404: error("No such publication"),
+      },
+    }),
+    async (c) => {
+      const { tenantId } = c.get("session");
+      const { seq, as_of, limit, ...filters } = c.req.valid("query");
+      const at = await resolve(tenantId, seq, as_of);
+      const given = Object.fromEntries(
+        Object.entries(filters).filter(([, value]) => value !== undefined),
+      );
+      const { next, ...page } = await listShipments(pool, tenantId, { ...given, seq: at, limit });
+      const cursor = next && `${next.ttwCo2eKg}~${next.id}`;
+      return c.json({ ...page, next: cursor } as z.infer<typeof schema.ShipmentList>, 200);
+    },
+  );
+
+  api.openapi(
+    createRoute({
+      method: "get",
+      path: "/publications",
+      summary: "The ledger's history, newest first",
+      request: { query: schema.PublicationsQuery },
+      responses: { 200: json(schema.PublicationList, "One page") },
+    }),
+    async (c) => {
+      const { tenantId } = c.get("session");
+      const { before, limit } = c.req.valid("query");
+      const publications = await listPublications(pool, tenantId, {
+        limit,
+        ...(before !== undefined && { before }),
+      });
+      const next = publications.length === limit ? (publications.at(-1)?.seq ?? null) : null;
+      return c.json({ publications, next } as z.infer<typeof schema.PublicationList>, 200);
     },
   );
 

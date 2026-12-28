@@ -1,5 +1,12 @@
 import { createRoute } from "@hono/zod-openapi";
-import { type Pool, readSession, signIn, signOut } from "@plimsoll/db";
+import {
+  type Pool,
+  readSession,
+  type Session as SessionOf,
+  signIn,
+  signOut,
+  tenantName,
+} from "@plimsoll/db";
 import { deleteCookie, setCookie } from "hono/cookie";
 
 import { type Api, COOKIE, error, fail, json } from "../http.ts";
@@ -8,6 +15,11 @@ import { Credentials, Session } from "../schemas.ts";
 const ATTRIBUTES = { path: "/", secure: true, httpOnly: true, sameSite: "Lax" } as const;
 
 export function sessionRoutes(api: Api, pool: Pool): void {
+  const named = async (session: SessionOf) => ({
+    ...session,
+    tenantName: await tenantName(pool, session.tenantId),
+  });
+
   api.openapi(
     createRoute({
       method: "post",
@@ -28,7 +40,7 @@ export function sessionRoutes(api: Api, pool: Pool): void {
         return fail(c, 401, "invalid_credentials", "unknown address or wrong password") as never;
       }
       setCookie(c, COOKIE, token, ATTRIBUTES);
-      return c.json(session, 200);
+      return c.json(await named(session), 200);
     },
   );
 
@@ -39,7 +51,7 @@ export function sessionRoutes(api: Api, pool: Pool): void {
       summary: "Who is signed in",
       responses: { 200: json(Session, "The session") },
     }),
-    (c) => c.json(c.get("session"), 200),
+    async (c) => c.json(await named(c.get("session")), 200),
   );
 
   api.openapi(
