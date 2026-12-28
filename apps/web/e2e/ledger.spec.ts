@@ -64,6 +64,8 @@ test("moving the load line shows what was reported then", async ({ page }) => {
   // The moment stays with the visitor on the way down.
   await page.getByRole("link", { name: "Month" }).click();
   await page.getByRole("link", { name: "Feb 2026" }).click();
+  // The heading and not the address, which has seq=3 on the page before as well.
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Shipments: Feb 2026");
   await expect(page).toHaveURL(/seq=3/);
   await page.locator("tbody a").first().click();
   await expect(page.getByText("This leg has no number.").first()).toBeVisible();

@@ -11,7 +11,7 @@ const PAGES = [
 ];
 
 for (const colorScheme of ["light", "dark"] as const) {
-  test(`axe finds nothing, ${colorScheme}`, async ({ page }) => {
+  test(`axe finds nothing, ${colorScheme}`, async ({ page, problems }) => {
     await page.emulateMedia({ colorScheme });
     await page.goto("/sign-in");
     await expectAccessible(page);
@@ -28,6 +28,11 @@ for (const colorScheme of ["light", "dark"] as const) {
     await page.getByRole("link", { name: "go to the latest" }).click();
     await expect(page.getByText("Total for this leg").first()).toBeVisible();
     await expectAccessible(page);
+
+    expect(problems).toEqual([]);
+    await page.goto("/nothing-here");
+    await expectAccessible(page);
+    problems.length = 0; // the browser reports the 404 itself
   });
 }
 
