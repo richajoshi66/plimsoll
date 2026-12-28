@@ -206,7 +206,8 @@ describe("a delivery", () => {
 
   it("follows no redirect, and does not wait for ever", async () => {
     const url = await here();
-    const send = createSender(webhookKey, { allowLocal: true, timeoutMs: 200 });
+    const send = createSender(webhookKey, { allowLocal: true });
+    const impatient = createSender(webhookKey, { allowLocal: true, timeoutMs: 200 });
     const message = { id: "m", webhookId: "w", url, body: "{}" };
     let requests = 0;
     respond = () => {
@@ -216,7 +217,8 @@ describe("a delivery", () => {
     expect(await send(message)).toMatchObject({ statusCode: 302, error: "answered 302" });
     expect(requests).toBe(1);
     respond = () => null;
-    expect(await send(message)).toMatchObject({ statusCode: null, error: "no answer in time" });
+    const late = { statusCode: null, error: "no answer in time" };
+    expect(await impatient(message)).toMatchObject(late);
   });
 
   it("can be set up by an administrator only, for a public address, a limited number of times", async () => {

@@ -1,0 +1,76 @@
+# A preview for each pull request: a copy of the preview database, the API and the web app.
+# Off until the repository variable HOSTING is "on". It has never run: nothing is deployed.
+name: preview
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, closed]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: preview-${{ github.event.number }}
+
+env:
+  BRANCH: preview/pr-${{ github.event.number }}
+
+jobs:
+  release:
+    name: Release the preview
+    # Never for a fork: the preview runs the pull request's own code beside the secrets.
+    if: >-
+      vars.HOSTING == 'on' && github.event.action != 'closed' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: preview
+      url: ${{ steps.release.outputs.url }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: pnpm
+      - name: Install
+        run: pnpm install --frozen-lockfile
+      # Neon deletes it by itself, should the job below never run.
+      - id: expiry
+        run: echo "at=$(date -u -d '+14 days' +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_OUTPUT"
+      - id: branch
+        uses: neondatabase/create-branch-action@fb620d43d4c565abaf088b848a4e28e5c4ea4d9c # 6.3.1
+        with:
+          project_id: ${{ vars.NEON_PREVIEW_PROJECT_ID }}
+          api_key: ${{ secrets.NEON_API_KEY }}
+          branch_name: ${{ env.BRANCH }}
+          expires_at: ${{ steps.expiry.outputs.at }}
+      # The new migrations run here on a copy that already holds a ledger, not on an empty database.
+      - name: Release
+        id: release
+        env:
+          PLIMSOLL_OWNER_URL: postgres://plimsoll_owner:${{ secrets.PREVIEW_OWNER_PASSWORD }}@${{ steps.branch.outputs.db_host }}/plimsoll?sslmode=verify-full
+          PLIMSOLL_APP_URL: postgres://plimsoll_app:${{ secrets.PREVIEW_APP_PASSWORD }}@${{ steps.branch.outputs.db_host_pooled }}/plimsoll?sslmode=verify-full
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
+          VERCEL_API_PROJECT_ID: ${{ vars.VERCEL_API_PROJECT_ID }}
+          VERCEL_WEB_PROJECT_ID: ${{ vars.VERCEL_WEB_PROJECT_ID }}
+        # This names bash so that it runs with pipefail: a failed release must not end as "tail" did.
+        shell: bash
+        run: |
+          url=$(infra/release.sh preview | tail -n 1)
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+
+  remove:
+    name: Delete the preview's database
+    if: >-
+      vars.HOSTING == 'on' && github.event.action == 'closed' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: neondatabase/delete-branch-action@4468d825d5a88ef4012f1705a82f02ec3072f776 # v3.2.1
+        with:
+          project_id: ${{ vars.NEON_PREVIEW_PROJECT_ID }}
+          api_key: ${{ secrets.NEON_API_KEY }}
+          branch: ${{ env.BRANCH }}

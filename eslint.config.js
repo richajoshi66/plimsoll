@@ -29,6 +29,7 @@ export default tseslint.config(
       "**/dist",
       "**/.data",
       "**/.next",
+      "**/.vercel",
       "**/next-env.d.ts",
       "**/generated",
     ],

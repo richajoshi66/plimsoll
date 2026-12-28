@@ -33,6 +33,7 @@ packages/db/               # PostgreSQL 18: schema, writing and reading the ledg
 └── scripts/dev-db.ts      # the project's own local cluster, in .data/pg
 apps/api/                  # Hono API; openapi.json is generated from src/schemas.ts and the routes
 ├── src/access.ts          # sessions, keys, scopes and limits
+├── src/hosted.ts          # the API as a Vercel function; src/wake.ts: its queue without polling
 ├── src/webhooks.ts        # signing, and sending to public addresses only
 ├── scripts/demo.ts        # the demonstration ledger: invented shipments, published factors
 └── test/isolation.test.ts # every operation in the document, tried by the wrong people
@@ -44,6 +45,7 @@ apps/web/                  # Next.js, on the public API only; ADR 12
 ├── src/features/          # the load line on the page, one leg written out, a total or its absence
 ├── scripts/stack.ts       # database, API and web app for the browser tests
 └── e2e/                   # Playwright in Microsoft Edge
+infra/                     # Terraform and the release script; see its README and ADR 17
 tools/                     # Python: extract_factors.py, check_vectors.py
 scripts/architecture.test.ts  # the canaries: one deliberately bad snippet per rule
 ```
@@ -82,6 +84,10 @@ scripts/architecture.test.ts  # the canaries: one deliberately bad snippet per r
 | 28 | An event exists exactly when its change was committed, and is retried under the same id | `packages/db/test/webhooks.test.ts` |
 | 29 | Requests to addresses from customers reach the public internet only | `apps/api/test/webhooks.test.ts` |
 | 30 | The packed SDK works outside this repository, without dependencies | `pnpm --filter @plimsoll/sdk check:package` in `pr.yml` |
+| 31 | The built function serves, and works on the queue without a worker process | `apps/api/test/hosted.test.ts` |
+| 32 | Hosted roles are made with SQL and cannot skip row security, and the API refuses to serve as one that can | `packages/db/test/guards.test.ts`, `apps/api/test/hosted.test.ts` |
+| 33 | The Terraform code is formatted, valid and plans, with providers as locked | `infrastructure` job in `pr.yml` |
+| 34 | A release that fails at one step does not go on to the next | `infra/release.test.sh` in `pr.yml` |
 
 ## Practice
 
