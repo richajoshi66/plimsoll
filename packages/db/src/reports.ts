@@ -31,6 +31,8 @@ export interface EmissionsQuery {
   readonly groupBy?: Grouping;
   readonly from?: string;
   readonly to?: string;
+  /** Tests compare the two. By default the summaries answer whenever they can. */
+  readonly source?: "summaries" | "entries";
 }
 
 /** The names come from this table, never from the caller, because they are placed in the SQL. */
@@ -79,19 +81,10 @@ async function pin(
   throw new LedgerError("unknown_publication", `no publication ${seq}`);
 }
 
-export const emissions = (
-  pool: Pool,
-  tenantId: string,
-  { seq = "latest", groupBy = "customer", from, to }: EmissionsQuery = {},
-): Promise<EmissionsReport> =>
-  withTenant(pool, tenantId, async (tx) => {
-    const pinned = await pin(tx, seq);
-    const [key, label] = GROUP_SQL[groupBy];
-    // One statement for groups and total, so they cannot disagree.
-    const { rows } = await tx.query<
-      Totals & { readonly key: string; readonly label: string; readonly whole: boolean }
-    >(
-      `SELECT ${key} AS key, ${label} AS label, grouping(${key}) = 1 AS whole,
+/** $1 is the publication, $2 and $3 the period. Exported so that its plan can be measured. */
+export function emissionsSql(groupBy: Grouping): string {
+  const [key, label] = GROUP_SQL[groupBy];
+  return `SELECT ${key} AS key, ${label} AS label, grouping(${key}) = 1 AS whole,
               coalesce(sum(e.ttw_kg), 0.000000)::text AS "ttwCo2eKg",
               CASE WHEN count(*) > 0 AND count(e.wtt_kg) = count(*)
                    THEN sum(e.ttw_kg + e.wtt_kg)::text END AS "wtwCo2eKg",
@@ -109,10 +102,58 @@ export const emissions = (
           AND ($2::date IS NULL OR r.activity_date >= $2)
           AND ($3::date IS NULL OR r.activity_date < $3)
         GROUP BY GROUPING SETS ((${key}, ${label}), ())
-        ORDER BY sum(e.ttw_kg) DESC NULLS LAST, key`,
-      [pinned.seq, from ?? null, to ?? null],
-    );
-    const strip = ({ whole: _whole, ...row }: (typeof rows)[number]) => row;
+        ORDER BY sum(e.ttw_kg) DESC NULLS LAST, key`;
+}
+
+/** The same answer from the summaries. $2 and $3 must be the first day of a month, or null. */
+export function summarySql(groupBy: Grouping): string {
+  const dimension = groupBy === "month" ? "mode" : groupBy;
+  const key = groupBy === "month" ? "to_char(d.month, 'YYYY-MM')" : "d.key";
+  return `
+      SELECT g.*, coalesce(c.name, g.key) AS label FROM (
+        SELECT ${key} AS key, grouping(${key}) = 1 AS whole,
+               coalesce(sum(d.ttw_kg), 0)::numeric(30,6)::text AS "ttwCo2eKg",
+               CASE WHEN sum(d.legs) > 0 AND sum(d.refused) = 0 AND sum(d.without_wtt) = 0
+                    THEN sum(d.ttw_kg + d.wtt_kg)::numeric(30,6)::text END AS "wtwCo2eKg",
+               coalesce(sum(d.tonne_km), 0)::numeric(30,4)::text AS "tonneKm",
+               coalesce(sum(d.legs), 0)::integer AS legs,
+               coalesce(sum(d.refused), 0)::integer AS refused,
+               coalesce(sum(d.without_wtt), 0)::integer AS "withoutFuelProduction",
+               sum(d.ttw_kg) AS size
+          FROM rollup_deltas d
+         WHERE d.dimension = '${dimension}' AND d.seq <= $1
+           AND ($2::date IS NULL OR d.month >= $2) AND ($3::date IS NULL OR d.month < $3)
+         GROUP BY GROUPING SETS ((${key}), ())
+        HAVING sum(d.legs) > 0 OR grouping(${key}) = 1) g
+        LEFT JOIN customers c ON '${dimension}' = 'customer' AND c.external_id = g.key
+       ORDER BY size DESC NULLS LAST, key`;
+}
+
+const startsMonth = (day: string | undefined): boolean => day === undefined || day.endsWith("-01");
+
+export const emissions = (
+  pool: Pool,
+  tenantId: string,
+  { seq = "latest", groupBy = "customer", from, to, source = "summaries" }: EmissionsQuery = {},
+): Promise<EmissionsReport> =>
+  withTenant(pool, tenantId, async (tx) => {
+    const pinned = await pin(tx, seq);
+    const summarised = source === "summaries" && startsMonth(from) && startsMonth(to);
+    const sql = summarised ? summarySql(groupBy) : emissionsSql(groupBy);
+    // One statement for groups and total, so they cannot disagree.
+    const { rows } = await tx.query<
+      Totals & { readonly key: string; readonly label: string; readonly whole: boolean }
+    >(sql, [pinned.seq, from ?? null, to ?? null]);
+    const strip = (row: (typeof rows)[number]): EmissionsReport["groups"][number] => ({
+      key: row.key,
+      label: row.label,
+      ttwCo2eKg: row.ttwCo2eKg,
+      wtwCo2eKg: row.wtwCo2eKg,
+      tonneKm: row.tonneKm,
+      legs: row.legs,
+      refused: row.refused,
+      withoutFuelProduction: row.withoutFuelProduction,
+    });
     const whole = rows.find((row) => row.whole);
     if (!whole) throw new Error("the grand total is missing");
     const { key: _key, label: _label, ...total } = strip(whole);
@@ -181,29 +222,41 @@ export const changes = (
     const { rows } = await tx.query<Change & { changed: number; total: string }>(
       `WITH a AS (SELECT * FROM ledger_at($1)), b AS (SELECT * FROM ledger_at($2)),
        pairs AS (
-         SELECT coalesce(a.leg_id, b.leg_id) AS leg_id,
+         SELECT coalesce(a.leg_id, b.leg_id) AS leg_id, a.id AS a_id, b.id AS b_id,
                 coalesce(a.status, 'removed') = 'removed' AS absent_before,
                 coalesce(b.status, 'removed') = 'removed' AS absent_after,
                 (a.ttw_factor_id, a.wtt_factor_id) IS DISTINCT FROM
                   (b.ttw_factor_id, b.wtt_factor_id) AS factor,
                 a.method_version IS DISTINCT FROM b.method_version AS method,
-                ra.element_hash IS DISTINCT FROM rb.element_hash AS activity,
-                (sa.customer_id, sa.origin, sa.destination) IS DISTINCT FROM
-                  (sb.customer_id, sb.origin, sb.destination) AS details,
-                coalesce(b.ttw_kg, 0) - coalesce(a.ttw_kg, 0) AS delta,
-                ${side("a")} AS before, ${side("b")} AS after
+                a.leg_revision_id AS a_revision, b.leg_revision_id AS b_revision,
+                coalesce(b.ttw_kg, 0) - coalesce(a.ttw_kg, 0) AS delta
            FROM a FULL JOIN b ON b.leg_id = a.leg_id
-           LEFT JOIN leg_revisions ra
-             ON ra.tenant_id = a.tenant_id AND ra.id = a.leg_revision_id
-           LEFT JOIN leg_revisions rb
-             ON rb.tenant_id = b.tenant_id AND rb.id = b.leg_revision_id
+          WHERE a.id IS DISTINCT FROM b.id),
+       explained AS (
+         SELECT p.*, ra.element_hash IS DISTINCT FROM rb.element_hash AS activity,
+                (sa.customer_id, sa.origin, sa.destination) IS DISTINCT FROM
+                  (sb.customer_id, sb.origin, sb.destination) AS details
+           FROM pairs p
+           -- Only a leg with another revision can differ in these, so the rest skip the joins.
+           LEFT JOIN leg_revisions ra ON a_revision IS DISTINCT FROM b_revision
+                AND ra.tenant_id = app_tenant() AND ra.id = a_revision
+           LEFT JOIN leg_revisions rb ON a_revision IS DISTINCT FROM b_revision
+                AND rb.tenant_id = app_tenant() AND rb.id = b_revision
            LEFT JOIN shipment_revisions sa
              ON sa.tenant_id = ra.tenant_id AND sa.id = ra.shipment_revision_id
            LEFT JOIN shipment_revisions sb
              ON sb.tenant_id = rb.tenant_id AND sb.id = rb.shipment_revision_id
-          WHERE a.id IS DISTINCT FROM b.id)
+          WHERE NOT (absent_before AND absent_after)),
+       listed AS (
+         SELECT *, (count(*) OVER ())::integer AS changed,
+                (sum(delta) OVER ())::numeric(30,6)::text AS total
+           FROM explained
+          -- A new revision of the shipment also gives its untouched legs a new entry.
+          WHERE absent_before OR absent_after OR activity OR factor OR method OR details
+          ORDER BY abs(delta) DESC, leg_id LIMIT $3)
        SELECT s.id AS "shipmentId", s.external_id AS shipment, l.reference AS leg,
-              p.before, p.after, p.delta::numeric(20,6)::text AS "ttwDeltaKg",
+              ${side("a")} AS before, ${side("b")} AS after,
+              p.delta::numeric(20,6)::text AS "ttwDeltaKg",
               CASE WHEN absent_before THEN ARRAY['added']
                    WHEN absent_after THEN ARRAY['removed']
                    ELSE array_remove(ARRAY[
@@ -211,16 +264,13 @@ export const changes = (
                      CASE WHEN factor THEN 'factor_changed' END,
                      CASE WHEN method THEN 'method_changed' END,
                      CASE WHEN details THEN 'shipment_details_changed' END], NULL) END AS causes,
-              (count(*) OVER ())::integer AS changed,
-              (sum(p.delta) OVER ())::numeric(20,6)::text AS total
-         FROM pairs p
+              p.changed, p.total
+         FROM listed p
          JOIN legs l ON l.tenant_id = app_tenant() AND l.id = p.leg_id
          JOIN shipments s ON s.tenant_id = l.tenant_id AND s.id = l.shipment_id
-        WHERE NOT (absent_before AND absent_after)
-          -- A new revision of the shipment also gives its untouched legs a new entry.
-          AND (absent_before OR absent_after OR activity OR factor OR method OR details)
-        ORDER BY abs(p.delta) DESC, s.external_id, l.reference
-        LIMIT $3`,
+         LEFT JOIN ledger_entries a ON a.tenant_id = app_tenant() AND a.id = p.a_id
+         LEFT JOIN ledger_entries b ON b.tenant_id = app_tenant() AND b.id = p.b_id
+        ORDER BY abs(p.delta) DESC, p.leg_id`,
       [start.seq, end.seq, limit],
     );
     return {

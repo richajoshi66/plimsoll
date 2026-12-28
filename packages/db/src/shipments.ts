@@ -222,12 +222,19 @@ async function saveRevisions(
             element->>'category', (element->>'activityDate')::date, element, hash
        FROM jsonb_to_recordset($1::jsonb)
          AS i (shipment_id uuid, id uuid, reference text, position integer, element jsonb, hash text)
-       JOIN legs l ON l.tenant_id = app_tenant() AND l.shipment_id = i.shipment_id
-                  AND l.reference = i.reference`,
+       CROSS JOIN LATERAL (SELECT id, tenant_id FROM legs
+                            WHERE tenant_id = app_tenant() AND shipment_id = i.shipment_id
+                              AND reference = i.reference OFFSET 0) l`,
     [legs],
   );
   return new Map(rows.map((row) => [row.ref, row.shipment_id]));
 }
+
+/*
+ * The LATERAL ... OFFSET 0 lookups here and above keep the planner to one index lookup per row. A
+ * batch is small and the tables are large, but right after a big import its estimates say
+ * otherwise, and it would read whole tables for every batch.
+ */
 
 /** Every leg these shipments ever had: one that is not in the newest revision is a removal. */
 async function readWork(tx: Tx, shipmentIds: readonly string[]): Promise<Work[]> {
@@ -241,9 +248,11 @@ async function readWork(tx: Tx, shipmentIds: readonly string[]): Promise<Work[]>
        CROSS JOIN LATERAL (SELECT id FROM shipment_revisions
                             WHERE tenant_id = app_tenant() AND shipment_id = s.id
                             ORDER BY revision DESC LIMIT 1) newest
-       JOIN legs l ON l.tenant_id = app_tenant() AND l.shipment_id = s.id
-       LEFT JOIN leg_revisions r ON r.tenant_id = l.tenant_id AND r.leg_id = l.id
-                                AND r.shipment_revision_id = newest.id
+       CROSS JOIN LATERAL (SELECT id, tenant_id FROM legs
+                            WHERE tenant_id = app_tenant() AND shipment_id = s.id OFFSET 0) l
+       LEFT JOIN LATERAL (SELECT id, element FROM leg_revisions
+                           WHERE tenant_id = app_tenant() AND shipment_revision_id = newest.id
+                             AND leg_id = l.id OFFSET 0) r ON true
        LEFT JOIN LATERAL (SELECT * FROM ledger_entries
                            WHERE tenant_id = l.tenant_id AND leg_id = l.id
                            ORDER BY seq DESC LIMIT 1) e ON true`,

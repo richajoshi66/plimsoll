@@ -73,7 +73,7 @@ interface RunRow {
   last_leg_id: string | null;
 }
 
-/** `chunk` is the number of legs per transaction. */
+/** `chunk` is the number of legs looked at per transaction. */
 export const calcRunJob = (chunk = 2000): JobHandler => ({
   step: (pool, tenantId, id) =>
     withTenant(pool, tenantId, async (tx) => {
@@ -96,16 +96,27 @@ export const calcRunJob = (chunk = 2000): JobHandler => ({
 });
 
 async function calculateChunk(tx: Tx, id: string, run: RunRow, chunk: number): Promise<number> {
+  // A fixed number of legs in the order of their index, whether or not they are in the period, so
+  // that a chunk costs the same however large the ledger is. Left to its estimates the planner may
+  // collect and sort all legs instead, for every chunk.
+  await tx.query("SET LOCAL enable_bitmapscan = off");
+  const { rows: scanned } = await tx.query<{ id: string }>(
+    `SELECT id FROM legs WHERE $1::uuid IS NULL OR id > $1 ORDER BY id LIMIT $2`,
+    [run.last_leg_id, chunk],
+  );
   const { rows: work } = await tx.query<Work>(
-    `SELECT e.leg_id AS "legId", r.id AS "legRevisionId", r.element,
+    `SELECT l.id AS "legId", r.id AS "legRevisionId", r.element,
             jsonb_build_object('id', e.id, 'legRevisionId', e.leg_revision_id, 'status', e.status,
               'outcome', coalesce(e.result_hash, e.refusal_message)) AS current
-       FROM ledger_at((SELECT seq FROM ledger_heads WHERE tenant_id = app_tenant())) e
-       JOIN leg_revisions r ON r.tenant_id = e.tenant_id AND r.id = e.leg_revision_id
-      WHERE e.status <> 'removed' AND r.activity_date >= $1 AND r.activity_date < $2
-        AND ($3::uuid IS NULL OR e.leg_id > $3)
-      ORDER BY e.leg_id LIMIT $4`,
-    [run.period_from, run.period_to, run.last_leg_id, chunk],
+       FROM unnest($3::uuid[]) l (id)
+       CROSS JOIN LATERAL (SELECT * FROM ledger_entries
+                            WHERE tenant_id = app_tenant() AND leg_id = l.id
+                            ORDER BY seq DESC LIMIT 1) e
+       CROSS JOIN LATERAL (SELECT * FROM leg_revisions
+                            WHERE tenant_id = app_tenant() AND id = e.leg_revision_id
+                           OFFSET 0) r
+      WHERE e.status <> 'removed' AND r.activity_date >= $1 AND r.activity_date < $2`,
+    [run.period_from, run.period_to, scanned.map((leg) => leg.id)],
   );
   const results = evaluate(work, await readFactors(tx, run.factor_set_ids));
   await tx.query(
@@ -128,9 +139,9 @@ async function calculateChunk(tx: Tx, id: string, run: RunRow, chunk: number): P
   await tx.query(
     `UPDATE calc_runs SET status = 'running', calculated = calculated + $2,
             last_leg_id = coalesce($3, last_leg_id) WHERE id = $1`,
-    [id, work.length, work.at(-1)?.legId ?? null],
+    [id, work.length, scanned.at(-1)?.id ?? null],
   );
-  return work.length;
+  return scanned.length;
 }
 
 const STALE = `EXISTS (SELECT 1 FROM ledger_entries n

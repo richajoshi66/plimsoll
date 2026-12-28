@@ -35,5 +35,5 @@ The handlers know nothing of the queue, so a hosted service could call them inst
 
 - Idle workers ask once a second.
 - One worker does one job at a time. A long import delays the job behind it unless there are more workers. There is no fairness between tenants yet.
-- Publishing holds the ledger's lock while all changed entries are inserted. This has not been measured yet.
+- Publishing holds the ledger's lock while all changed entries are inserted. For 100,000 changed entries that took 25 seconds, which is too long: see the [performance page](../performance/README.md).
 - The application cannot read the `jobs` table; it calls functions, because a worker must claim jobs of every tenant.

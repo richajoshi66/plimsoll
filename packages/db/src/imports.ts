@@ -132,10 +132,14 @@ export const readImportErrors = (
 
 /** `batch` is the number of shipments per transaction and per publication. */
 export const importJob = (read: RowReader, batch = 1000): JobHandler => ({
-  step: (pool, tenantId, id) =>
-    retryOnRace(() =>
+  step: async (pool, tenantId, id) => {
+    const state = await retryOnRace(() =>
       withTenant(pool, tenantId, (tx) => importBatch(tx, tenantId, id, read, batch)),
-    ),
+    );
+    // On its own, after the commit: it takes seconds, and the ledger's lock is free again.
+    if (state === "done") await pool.query("SELECT refresh_statistics()");
+    return state;
+  },
   giveUp: (pool, tenantId, id) =>
     failImport(pool, tenantId, id, "the import failed repeatedly and was stopped"),
 });

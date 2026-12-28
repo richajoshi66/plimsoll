@@ -111,7 +111,12 @@ export function syntheticSet(
     attribution: "SYNTHETIC",
     validity: { ...valid, basis: "convention", note: "" },
     gwp: "none",
-    factors: [factor("ttw", value), factor("wtt", "0.02")],
+    factors: [
+      factor("ttw", value),
+      factor("wtt", "0.02"),
+      // One that has no fuel production, as in the US set.
+      { ...factor("ttw", value), id: `${id}/burnt-only`, category: "synthetic/burnt-only" },
+    ],
   };
 }
 

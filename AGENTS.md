@@ -57,6 +57,7 @@ scripts/architecture.test.ts  # the canaries: one deliberately bad snippet per r
 | 17 | `openapi.json` matches the code | `apps/api/test/api.test.ts` |
 | 18 | Interrupted work continues from its last step, and a recalculation is visible as a whole or not at all | `packages/db/test/jobs.test.ts` |
 | 19 | A file imported again changes nothing, and a shipment with a faulty row is rejected as a whole | `apps/api/test/imports.test.ts`, `packages/db/test/imports.test.ts` |
+| 20 | Summaries equal the sum of the entries, at every publication and for every grouping | `packages/db/test/time-travel.test.ts` |
 
 ## Practice
 
@@ -69,4 +70,6 @@ scripts/architecture.test.ts  # the canaries: one deliberately bad snippet per r
 - Cite the GLEC Framework section beside each rule of the method. Do not copy its tables or examples.
 - Database tests share one database per run. A check that creates tables, or locks whole ones as `TRUNCATE` does, goes in `withFreshDatabase`, or it interferes with other files.
 - After changing a route or schema: `pnpm --filter @plimsoll/api openapi && pnpm format`.
+- `ledger_at` needs a plain value as its argument. With a subquery it is not merged into the statement and reads the whole ledger.
+- Publish a performance figure only from a committed result of `pnpm --filter @plimsoll/api baseline`, with size and hardware.
 - When you add a rule that protects a number, break it on purpose once and see a test fail.

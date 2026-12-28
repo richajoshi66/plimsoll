@@ -9,6 +9,7 @@ import {
   changes,
   createTenant,
   emissions,
+  GROUPINGS,
   type Pool,
   saveShipment,
   seqAt,
@@ -246,9 +247,15 @@ describe("a shipment saved while something else publishes", () => {
 });
 
 describe("any history", () => {
-  type Step = { legs: (number | null)[] };
-  const step: fc.Arbitrary<Step> = fc.record({
-    legs: fc.array(fc.option(fc.integer({ min: 1, max: 9 })), { minLength: 3, maxLength: 3 }),
+  /** A leg: its tonnes, the month it moved in, and what factors there are for it. */
+  const anyLeg = fc.record({
+    tonnes: fc.integer({ min: 1, max: 9 }),
+    month: fc.constantFrom("2025-05", "2025-06"),
+    category: fc.constantFrom("lorry", "lorry", "burnt-only", "unknown"),
+  });
+  const step = fc.record({
+    customer: fc.constantFrom("C-1", "C-2"),
+    legs: fc.array(fc.option(anyLeg), { minLength: 3, maxLength: 3 }),
   });
 
   it("keeps every past total, and every pair of reports is explained exactly", async () => {
@@ -258,13 +265,39 @@ describe("any history", () => {
         const tenant = await createTenant(owner, "Property", family);
         // A model kept outside the database: the total after each publication.
         const model: number[] = [0];
-        for (const { legs } of steps) {
-          const input = legs.flatMap((tonnes, i) => (tonnes ? [leg(`${i}`, `${tonnes}`)] : []));
-          const { seq } = await saveShipment(app, tenant, shipment({ legs: input }));
-          const total = legs.reduce<number>((sum, tonnes) => sum + (tonnes ?? 0) * 10, 0);
+        for (const { customer, legs } of steps) {
+          const input = legs.flatMap((one, i) =>
+            one
+              ? [
+                  leg(`${i}`, `${one.tonnes}`, {
+                    activityDate: `${one.month}-15`,
+                    category: `synthetic/${one.category}`,
+                  }),
+                ]
+              : [],
+          );
+          const { seq } = await saveShipment(
+            app,
+            tenant,
+            shipment({ legs: input, customer: { externalId: customer, name: customer } }),
+          );
+          const total = legs.reduce(
+            (sum, one) => sum + (one && one.category !== "unknown" ? one.tonnes * 10 : 0),
+            0,
+          );
           if (seq !== null) model[seq] = total;
           for (const [past, expected] of model.entries()) {
             expect(await totalAt(tenant, past)).toBe(`${expected}.000000`);
+          }
+        }
+        for (const seq of model.keys()) {
+          for (const groupBy of GROUPINGS) {
+            const [fast, slow] = await Promise.all(
+              (["summaries", "entries"] as const).map((source) =>
+                emissions(app, tenant, { seq, groupBy, source }),
+              ),
+            );
+            expect(fast).toEqual(slow);
           }
         }
         for (const [from, before] of model.entries()) {
