@@ -6,7 +6,7 @@ An auditable freight emissions ledger: every reported number traces back to its 
 
 Shippers now ask forwarders for the emissions of each shipment, and many answers come from spreadsheets. The totals cannot be traced to their inputs, the factors carry no dates, and when a factor is updated, last year's report changes without anyone noticing. Plimsoll is being built so that a number can always answer two questions: why is it this, and what did it say in March?
 
-**Status: the calculation engine and the ledger are built.** The API, imports and the web app are not built yet, and nothing is deployed.
+**Status: the calculation engine, the ledger and a first API are built.** Imports, recalculation over the API and the web app are not built yet, and nothing is deployed.
 
 ## What works now
 
@@ -23,6 +23,7 @@ Every line below is enforced by a test or check that runs in CI.
 - **Differences are explained.** Two reports can be compared leg by leg: activity corrected, factor changed, method changed, added or removed. The listed differences add up to the change in the total.
 - **An append-only ledger.** The database refuses updates and deletes, also from the role that owns the tables. Refusals and removals are entries too.
 - **Tenants kept apart by the database**, with forced row-level security tested as the application's own role ([ADR 6](docs/adr/0006-isolate-tenants-in-the-database.md)).
+- **An API with a contract** ([openapi.json](apps/api/openapi.json)): sign in, send shipments, and read totals, changes and lineage, now or as of an earlier moment. A test suite built from the contract tries every operation without a session and as another tenant ([ADR 8](docs/adr/0008-sessions-in-the-database.md)).
 
 ## One leg, end to end
 
@@ -46,10 +47,14 @@ Node 24, pnpm 10 and the PostgreSQL 18 programs. The tests start a cluster of th
 pnpm install
 pnpm test
 python tools/check_vectors.py
+
+pnpm --filter @plimsoll/api dev   # a local database with the published factors, and the API
 ```
 
 ## Limitations
 
+- Sign-in attempts are not rate limited yet, so the API should not face the internet.
+- Performance has not been measured yet.
 - The bundled factors are national averages, so every result that uses them is graded `default`, the lowest of the three data-quality grades.
 - There are no bundled factors for hubs, inland waterways, or electric and plug-in vans. Those legs are refused unless a user supplies a factor.
 - US EPA factors cover fuel burnt only, so they never produce a full total.

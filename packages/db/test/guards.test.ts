@@ -17,6 +17,8 @@ const { app, owner, admin } = pools();
 
 /** Tables that hold no tenant's data. A new table must be isolated or be added here on purpose. */
 const SHARED = ["emission_factors", "factor_sets", "schema_migrations"];
+/** Tables the application reaches through functions only. */
+const CLOSED = ["memberships", "sessions", "users"];
 
 describe("the roles", () => {
   it("under test are the ones that serve requests: no superuser, no bypass, no ownership", async () => {
@@ -39,19 +41,22 @@ describe("the roles", () => {
 
 describe("row-level security", () => {
   it("is enabled, forced and has a policy on every table with tenant data", async () => {
-    const { rows } = await owner.query<{ name: string; safe: boolean }>(`
+    const { rows } = await owner.query<{ name: string; safe: boolean; open: boolean }>(`
       SELECT relname AS name, relrowsecurity AND relforcerowsecurity AND EXISTS (
-               SELECT 1 FROM pg_policy WHERE polrelid = c.oid) AS safe
+               SELECT 1 FROM pg_policy WHERE polrelid = c.oid) AS safe,
+             has_table_privilege('plimsoll_app', c.oid, 'SELECT, INSERT, UPDATE, DELETE') AS open
         FROM pg_class c WHERE relnamespace = 'public'::regnamespace AND relkind IN ('r', 'p')
        ORDER BY 1`);
-    expect(rows.filter((row) => !row.safe).map((row) => row.name)).toEqual(SHARED);
+    const unsafe = rows.filter((row) => !row.safe);
+    expect(unsafe.map((row) => row.name)).toEqual([...SHARED, ...CLOSED].sort());
+    expect(unsafe.filter((row) => row.open).map((row) => row.name)).toEqual(SHARED.slice(0, 2));
   });
 
   const tenantTables = async (): Promise<string[]> => {
     const { rows } = await owner.query<{ name: string }>(`
       SELECT table_name AS name FROM information_schema.columns
        WHERE table_schema = 'public' AND column_name = 'tenant_id'`);
-    return rows.map((row) => row.name);
+    return rows.map((row) => row.name).filter((name) => !CLOSED.includes(name));
   };
 
   it.each<[string, Pool]>([

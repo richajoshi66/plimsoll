@@ -11,6 +11,15 @@ import {
   type ShipmentInput,
 } from "../../src/index.ts";
 
+/** Filled in by global-setup.ts. */
+declare module "vitest" {
+  interface ProvidedContext {
+    adminUrl: string;
+    ownerUrl: string;
+    appUrl: string;
+  }
+}
+
 function open(url: string): Pool {
   const pool = createPool(url);
   afterAll(() => pool.end());

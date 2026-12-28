@@ -1,0 +1,239 @@
+/** What requests and responses look like. The OpenAPI document is generated from these. */
+import { z } from "@hono/zod-openapi";
+import { CAUSES, GROUPINGS, ROLES } from "@plimsoll/db";
+import { DATA_QUALITY, TRANSPORT_MODES } from "@plimsoll/engine";
+
+/** No control characters or broken Unicode: PostgreSQL cannot store some of them. */
+const name = z
+  .string()
+  .min(1)
+  .max(200)
+  .refine((text) => text.isWellFormed() && !/\p{Cc}/u.test(text), "unusable characters");
+
+/** Text, not a JSON number, so that no digit is lost on the way. */
+const quantity = z
+  .string()
+  .regex(/^\d{1,9}(\.\d{1,6})?$/, "a plain decimal in a string, with at most 6 decimals")
+  .refine((text) => /[1-9]/.test(text), "must be above zero")
+  .openapi({ example: "18.5" });
+
+const day = z.iso
+  .date()
+  .refine((text) => text >= "1990-01-01" && text < "2100-01-01", "between 1990 and 2100")
+  .openapi({ example: "2026-03-01" });
+
+const kg = z.string().openapi({ example: "974.047200", description: "Kilograms of CO2e" });
+const seq = z.coerce.number().int().min(0).max(2_147_483_647);
+const moment = z.iso.datetime({ offset: true });
+const mass = z.strictObject({
+  value: quantity,
+  unit: z.enum(["kg", "tonne", "short_ton"]),
+  quality: z.enum(DATA_QUALITY),
+});
+
+const TransportLeg = z.strictObject({
+  kind: z.literal("transport"),
+  id: name.openapi({ description: "Your reference, unique within the shipment" }),
+  mode: z.enum(TRANSPORT_MODES),
+  category: name.openapi({ example: "hgv-all-diesel/articulated-over-33t/average-laden" }),
+  mass,
+  distance: z.strictObject({
+    value: quantity,
+    unit: z.enum(["km", "mile"]),
+    basis: z.enum(["sfd", "gcd", "actual"]),
+    quality: z.enum(DATA_QUALITY),
+  }),
+  activityDate: day,
+});
+const HubOperation = z.strictObject({
+  kind: z.literal("hub"),
+  id: name,
+  category: name,
+  mass,
+  activityDate: day,
+});
+
+export const ShipmentInput = z
+  .strictObject({
+    externalId: name,
+    customer: z.strictObject({ externalId: name, name }),
+    origin: name,
+    destination: name,
+    legs: z
+      .array(z.discriminatedUnion("kind", [TransportLeg, HubOperation]))
+      .min(1)
+      .max(100),
+  })
+  .openapi("ShipmentInput");
+
+export const SavedShipment = z
+  .object({
+    id: z.uuid(),
+    revision: z.number().int(),
+    seq: z.number().int().nullable().openapi({
+      description: "The publication this made, or null when nothing changed",
+    }),
+    written: z.number().int(),
+    unchanged: z.number().int(),
+    runHash: z.string().nullable(),
+  })
+  .openapi("SavedShipment");
+
+export const Credentials = z
+  .strictObject({ email: z.email().max(200), password: z.string().min(1).max(200) })
+  .openapi("Credentials");
+
+export const Session = z
+  .object({
+    userId: z.uuid(),
+    email: z.string(),
+    tenantId: z.uuid(),
+    role: z.enum(ROLES),
+  })
+  .openapi("Session");
+
+const onePoint = { error: "give a publication number or a moment, not both" };
+
+/** Which state of the ledger to read. */
+export const At = z.object({
+  seq: seq.optional().openapi({ description: "A publication number from an earlier report" }),
+  as_of: moment.optional().openapi({ description: "The ledger as it stood at this moment" }),
+});
+export const LineageQuery = At.refine((q) => q.seq === undefined || !q.as_of, onePoint);
+export const EmissionsQuery = At.extend({
+  group_by: z.enum(GROUPINGS).default("customer"),
+  from: day.optional().openapi({ description: "First activity date" }),
+  to: day.optional().openapi({ description: "Activity dates before this day" }),
+}).refine((q) => q.seq === undefined || !q.as_of, onePoint);
+export const ChangesQuery = z
+  .object({
+    from_seq: seq.optional(),
+    from_as_of: moment.optional(),
+    to_seq: seq.optional(),
+    to_as_of: moment.optional(),
+    limit: z.coerce.number().int().min(1).max(500).default(100),
+  })
+  .refine((q) => (q.from_seq === undefined) !== !q.from_as_of, {
+    error: "give from_seq or from_as_of, and not both",
+  })
+  .refine((q) => q.to_seq === undefined || !q.to_as_of, onePoint);
+
+const totals = {
+  ttwCo2eKg: kg.openapi({ description: "Fuel burnt, over the legs that have a number" }),
+  wtwCo2eKg: kg.nullable().openapi({
+    description: "Fuel burnt and produced. Null unless every leg has both",
+  }),
+  tonneKm: z.string(),
+  legs: z.number().int(),
+  refused: z.number().int(),
+  withoutFuelProduction: z.number().int(),
+};
+export const EmissionsReport = z
+  .object({
+    seq: z.number().int().openapi({ description: "Quote this number to get the same report" }),
+    publishedAt: z.string().nullable(),
+    total: z.object(totals),
+    groups: z.array(z.object({ key: z.string(), label: z.string(), ...totals })),
+  })
+  .openapi("EmissionsReport");
+
+const ChangeSide = z
+  .object({
+    status: z.string(),
+    ttwCo2eKg: kg.nullable(),
+    wttCo2eKg: kg.nullable(),
+    ttwFactorId: z.string().nullable(),
+    wttFactorId: z.string().nullable(),
+    methodVersion: z.string(),
+  })
+  .openapi("ChangeSide");
+export const ChangeReport = z
+  .object({
+    fromSeq: z.number().int(),
+    toSeq: z.number().int(),
+    changedLegs: z.number().int(),
+    ttwDeltaKg: kg,
+    changes: z.array(
+      z.object({
+        shipmentId: z.uuid(),
+        shipment: z.string(),
+        leg: z.string(),
+        causes: z.array(z.enum(CAUSES)),
+        before: ChangeSide.nullable(),
+        after: ChangeSide.nullable(),
+        ttwDeltaKg: kg,
+      }),
+    ),
+  })
+  .openapi("ChangeReport");
+
+const details = z.record(z.string(), z.unknown());
+const LineageAmount = z
+  .object({
+    co2eKg: kg,
+    factor: z.object({
+      id: z.string(),
+      value: z.string(),
+      unit: z.string(),
+      validFrom: z.string(),
+      validTo: z.string().nullable(),
+      sourceRef: z.string(),
+      set: details,
+    }),
+  })
+  .openapi("LineageAmount");
+export const Lineage = z
+  .object({
+    id: z.uuid(),
+    externalId: z.string(),
+    seq: z.number().int(),
+    customer: z.object({ externalId: z.string(), name: z.string() }),
+    origin: z.string(),
+    destination: z.string(),
+    legs: z.array(
+      z.object({
+        leg: z.string(),
+        status: z.string(),
+        input: details,
+        tonneKm: z.string().nullable(),
+        distanceAdjustment: z.string().nullable(),
+        ttw: LineageAmount.nullable(),
+        wtt: LineageAmount.nullable(),
+        wtwCo2eKg: kg.nullable(),
+        quality: z.string().nullable(),
+        assumptions: z.array(z.string()),
+        refusal: z.object({ code: z.string(), message: z.string() }).nullable(),
+        methodVersion: z.string(),
+        inputHash: z.string().nullable(),
+        resultHash: z.string().nullable(),
+        publishedSeq: z.number().int(),
+        publishedAt: z.string(),
+      }),
+    ),
+  })
+  .openapi("Lineage");
+
+export const FactorSets = z
+  .object({
+    factorSets: z.array(
+      z.object({
+        id: z.string(),
+        family: z.string(),
+        current: z.boolean(),
+        factors: z.number().int(),
+        details,
+      }),
+    ),
+  })
+  .openapi("FactorSets");
+
+export const ErrorBody = z
+  .object({
+    error: z.object({
+      code: z.string(),
+      message: z.string(),
+      requestId: z.string(),
+      issues: z.array(z.object({ path: z.string(), message: z.string() })).optional(),
+    }),
+  })
+  .openapi("Error");

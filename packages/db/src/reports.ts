@@ -1,5 +1,8 @@
 /** Reading the ledger. Every report is pinned to one publication number and returns it. */
+import pg from "pg";
+
 import { one, type Pool, type Tx, withTenant } from "./client.ts";
+import { LedgerError } from "./errors.ts";
 
 export const GROUPINGS = ["customer", "lane", "mode", "month"] as const;
 export type Grouping = (typeof GROUPINGS)[number];
@@ -45,12 +48,21 @@ const isoUtc = (column: string): string => `to_char(${column} AT TIME ZONE 'UTC'
  * Turns a moment into the last publication at that moment. A separate transaction, because it
  * holds the ledger's shared lock and publishers wait for it.
  */
-export const seqAt = (pool: Pool, tenantId: string, moment: string): Promise<number> =>
-  withTenant(
-    pool,
-    tenantId,
-    async (tx) => (await one<{ seq: number }>(tx, "SELECT ledger_seq_at($1) AS seq", [moment])).seq,
-  );
+export async function seqAt(pool: Pool, tenantId: string, moment: string): Promise<number> {
+  try {
+    return await withTenant(
+      pool,
+      tenantId,
+      async (tx) =>
+        (await one<{ seq: number }>(tx, "SELECT ledger_seq_at($1) AS seq", [moment])).seq,
+    );
+  } catch (error) {
+    if (error instanceof pg.DatabaseError && error.code === "22023") {
+      throw new LedgerError("future_moment", error.message);
+    }
+    throw error;
+  }
+}
 
 async function pin(
   tx: Tx,
@@ -64,7 +76,7 @@ async function pin(
   const [row] = rows;
   if (row) return { seq: row.seq, publishedAt: row.published_at };
   if (seq === "latest" || seq === 0) return { seq: 0, publishedAt: null };
-  throw new RangeError(`no publication ${seq}`);
+  throw new LedgerError("unknown_publication", `no publication ${seq}`);
 }
 
 export const emissions = (
@@ -159,7 +171,7 @@ const side = (alias: string): string => `
 export const changes = (
   pool: Pool,
   tenantId: string,
-  from: number,
+  from: number | "latest",
   to: number | "latest",
   limit = 100,
 ): Promise<ChangeReport> =>
@@ -328,3 +340,24 @@ export const lineage = (
       ),
     };
   });
+
+export interface FactorSetSummary {
+  readonly id: string;
+  readonly family: string;
+  /** False once a corrected edition has replaced it. Old entries still refer to it. */
+  readonly current: boolean;
+  readonly factors: number;
+  readonly details: Readonly<Record<string, unknown>>;
+}
+
+/** Shared by all tenants, so no tenant is set. */
+export async function factorSets(pool: Pool): Promise<FactorSetSummary[]> {
+  const { rows } = await pool.query<FactorSetSummary>(
+    `SELECT s.id, s.family, s.details,
+            NOT EXISTS (SELECT 1 FROM factor_sets n WHERE n.supersedes_id = s.id) AS current,
+            (SELECT count(*)::integer FROM emission_factors f WHERE f.factor_set_id = s.id)
+              AS factors
+       FROM factor_sets s ORDER BY s.id`,
+  );
+  return rows;
+}

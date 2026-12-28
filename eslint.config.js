@@ -8,6 +8,9 @@ const ENGINE = "packages/engine/src";
 const PURE = "engine-is-pure: the engine reads no clock, network, environment or randomness.";
 const EXACT = "exact-arithmetic: quantities are Rational or decimal strings, never a JS number.";
 
+const NO_SQL =
+  "api-has-no-sql: the API calls @plimsoll/db, where every query is tested for isolation.";
+
 const banned = (names, message) => names.map((name) => ({ name, message }));
 
 export default tseslint.config(
@@ -65,7 +68,17 @@ export default tseslint.config(
     },
   },
   {
-    files: ["packages/*/test/**/*.ts", "scripts/**/*.ts"],
+    files: ["apps/api/src/**/*.ts"],
+    rules: {
+      "no-restricted-imports": ["error", { name: "pg", message: NO_SQL }],
+      "no-restricted-syntax": [
+        "error",
+        { selector: "CallExpression[callee.property.name='query']", message: NO_SQL },
+      ],
+    },
+  },
+  {
+    files: ["packages/*/test/**/*.ts", "apps/*/test/**/*.ts", "scripts/**/*.ts"],
     rules: { "@typescript-eslint/no-non-null-assertion": "off" },
   },
   {
