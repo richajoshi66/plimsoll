@@ -29,6 +29,13 @@ export const SCOPES: readonly (readonly [Scope, string])[] = [
   ["calc-runs:write", "Recalculate a period"],
 ];
 
+type Event = Schemas["NewWebhook"]["events"][number];
+export const EVENTS: readonly (readonly [Event, string])[] = [
+  ["publication.created", "Something was published in the ledger"],
+  ["import.finished", "A file import finished"],
+  ["calc_run.finished", "A recalculation finished"],
+];
+
 const MODES: Record<string, string> = {
   road: "Road",
   rail: "Rail",

@@ -1,5 +1,6 @@
 /** Starts the local cluster, a database with the demonstration ledger and one account, and the API. */
 import { randomBytes } from "node:crypto";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 
 import { createDatabase, createPool, createRoles, loadFactorSets, migrate } from "@plimsoll/db";
 import { FACTOR_SETS } from "@plimsoll/factors";
@@ -36,5 +37,10 @@ if (isNew) {
 await loadFactorSets(owner, FACTOR_SETS);
 await owner.end();
 
+// Kept beside the database, which git ignores: with a new key, the secrets shown earlier would
+// not fit any more.
+const keyFile = new URL("../../../.data/webhook-key", import.meta.url);
+if (!existsSync(keyFile)) writeFileSync(keyFile, randomBytes(32).toString("base64"));
+process.env["PLIMSOLL_WEBHOOK_KEY"] ??= readFileSync(keyFile, "utf8");
 process.env["DATABASE_URL"] = await urlFor("plimsoll_app");
 await import("../src/server.ts");

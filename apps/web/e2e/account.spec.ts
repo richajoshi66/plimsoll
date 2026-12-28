@@ -55,3 +55,28 @@ test("a key is shown once, opens the API, and stops when it is revoked", async (
   await expect(row).toContainText("Revoked");
   expect(await ask()).toBe(401);
 });
+
+test("a webhook is set up, tried out, and shows why it did not arrive", async ({ page }) => {
+  await signIn(page);
+  await page.goto("/developers");
+  await page.getByLabel("Address").fill("https://10.0.0.1/hook");
+  await page.getByLabel("A file import finished").check();
+  await page.getByRole("button", { name: "Add webhook" }).click();
+  await expect(page.getByText("must be on the public internet")).toBeVisible();
+
+  // A name that can never exist, so nothing leaves this machine.
+  const url = "https://plimsoll-test.invalid/hook";
+  await page.getByLabel("Address").fill(url);
+  await page.getByLabel("A file import finished").check();
+  await page.getByRole("button", { name: "Add webhook" }).click();
+  await expect(page.locator("code", { hasText: /^whsec_/ })).toBeVisible();
+  await page.getByRole("button", { name: `Send a test to ${url}` }).click();
+  await expect(async () => {
+    await page.reload();
+    const row = page.getByRole("row", { name: /^Test event/ });
+    await expect(row).toContainText("1: could not connect", { timeout: 500 });
+    await expect(row).toContainText("Next attempt");
+  }).toPass();
+  await page.getByRole("button", { name: `Remove ${url}` }).click();
+  await expect(page.getByText("There are no webhooks yet.")).toBeVisible();
+});

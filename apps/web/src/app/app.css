@@ -146,6 +146,7 @@
 }
 .form-grid {
   display: grid;
+  align-items: start;
   gap: var(--s4) var(--s6);
 }
 @media (min-width: 52rem) {

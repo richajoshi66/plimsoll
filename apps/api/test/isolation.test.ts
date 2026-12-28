@@ -2,13 +2,13 @@
  * Every operation in the OpenAPI document, tried by the wrong people. The list comes from the
  * document, so a new endpoint is covered, or fails here until it is.
  */
-import { createApiKey, createImport, type Scope, SCOPES } from "@plimsoll/db";
+import { createApiKey, createImport, type Scope, SCOPES, withTenant } from "@plimsoll/db";
 import { describe, expect, it } from "vitest";
 
 import { leg, shipment } from "../../../packages/db/test/support/db.ts";
 import { document } from "../src/app.ts";
 import { PUBLIC } from "../src/access.ts";
-import { api, newClient, pool, read, send } from "./support.ts";
+import { api, newClient, owner, pool, read, send } from "./support.ts";
 
 type Operation = {
   method: string;
@@ -37,6 +37,7 @@ const BODY: Record<string, unknown> = {
   "POST /v1/shipments": shipment({ legs: [leg("1", "1")] }),
   "POST /v1/imports": "no,columns\n1,2\n",
   "POST /v1/calc-runs": { from: "2025-01-01", to: "2026-01-01" },
+  "POST /v1/webhooks": { url: "https://example.com/x", events: ["import.finished"] },
   "POST /v1/api-keys": { name: "test", scopes: ["ledger:read"] },
 };
 
@@ -49,7 +50,7 @@ const secret = shipment({
 
 describe("without a session", () => {
   it("only the listed operations are public", () => {
-    expect(operations.length).toBeGreaterThanOrEqual(18);
+    expect(operations.length).toBeGreaterThanOrEqual(24);
   });
 
   it.each(named as [string, Operation][])("%s", async (name, { method, path, hasBody }) => {
@@ -78,12 +79,24 @@ describe("with another tenant's session", () => {
       const key = await read<{ id: string }>(
         await a.call("POST", "/v1/api-keys", { name: MARK, scopes: ["ledger:read"] }),
       );
+      const url = `https://example.com/${MARK}`;
+      const hook = await read<{ id: string }>(
+        await a.call("POST", "/v1/webhooks", { url, events: ["import.finished"] }),
+      );
+      const sent = await read<{ id: string }>(await a.call("POST", `/v1/webhooks/${hook.id}/test`));
+      // As if it had failed for good: only then can it be sent again.
+      await withTenant(pool, a.tenant, (tx) =>
+        tx.query("UPDATE webhook_deliveries SET status = 'failed'"),
+      );
+      await owner.query("DELETE FROM jobs WHERE subject_id = $1", [sent.id]);
       const [, own = id] =
         [
           ["/v1/calc-runs", run.id] as const,
           ["/v1/imports", file] as const,
           ["/v1/api-keys", key.id] as const,
-        ].find(([start]) => path.startsWith(start)) ?? [];
+          ["/v1/webhooks", hook.id] as const,
+          ["/v1/webhook-deliveries", sent.id] as const,
+        ].find(([start]) => path.startsWith(`${start}/`)) ?? [];
       const before = await read(await a.call("GET", "/v1/emissions"));
       if (hasBody) expect(BODY, "add a body for this operation").toHaveProperty([name]);
 
@@ -142,16 +155,22 @@ describe("with an API key", () => {
     },
   );
 
-  it("nobody can manage keys, whatever the scopes", () => {
+  it("can manage neither keys nor webhooks, whatever its scopes", () => {
     const closed = operations.filter(
       (o) => o.scopes.length === 0 && !PUBLIC.has(`${o.method} ${o.path}`),
     );
     expect(closed.map((o) => `${o.method} ${o.path}`).sort()).toEqual([
       "DELETE /v1/api-keys/{id}",
       "DELETE /v1/session",
+      "DELETE /v1/webhooks/{id}",
       "GET /v1/api-keys",
       "GET /v1/session",
+      "GET /v1/webhook-deliveries",
+      "GET /v1/webhooks",
       "POST /v1/api-keys",
+      "POST /v1/webhook-deliveries/{id}/replay",
+      "POST /v1/webhooks",
+      "POST /v1/webhooks/{id}/test",
     ]);
   });
 });

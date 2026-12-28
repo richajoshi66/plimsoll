@@ -13,6 +13,7 @@ import { calcRunRoutes } from "./routes/calc-runs.ts";
 import { importRoutes } from "./routes/imports.ts";
 import { ledgerRoutes } from "./routes/ledger.ts";
 import { sessionRoutes } from "./routes/session.ts";
+import { webhookRoutes } from "./routes/webhooks.ts";
 
 const MAX_BODY = 1024 * 1024;
 const MAX_IMPORT = 200 * 1024 * 1024;
@@ -33,6 +34,8 @@ const DOCUMENT = {
 export interface AppOptions {
   readonly pool: Pool;
   readonly log: Log;
+  /** 32 bytes from which the signing secrets of webhooks are derived. */
+  readonly webhookKey: Buffer;
   readonly maxImportBytes?: number;
   readonly limits?: Limits;
 }
@@ -40,6 +43,7 @@ export interface AppOptions {
 export function createApp({
   pool,
   log,
+  webhookKey,
   maxImportBytes = MAX_IMPORT,
   limits = LIMITS,
 }: AppOptions): Api {
@@ -109,6 +113,7 @@ export function createApp({
   );
   sessionRoutes(api, pool, limits.signIn);
   apiKeyRoutes(api, pool);
+  webhookRoutes(api, pool, webhookKey);
   ledgerRoutes(api, pool);
   calcRunRoutes(api, pool);
   importRoutes(api, pool, maxImportBytes);

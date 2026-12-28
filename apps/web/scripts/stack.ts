@@ -78,7 +78,10 @@ try {
   const api = await start(
     ["src/server.ts"],
     path("../../api"),
-    { DATABASE_URL: urlFor("plimsoll_app") },
+    {
+      DATABASE_URL: urlFor("plimsoll_app"),
+      PLIMSOLL_WEBHOOK_KEY: randomBytes(32).toString("base64"),
+    },
     /"port":(\d+)/,
   );
   // One session for all tests. Signing in for each of them would run into the limit, as it should.

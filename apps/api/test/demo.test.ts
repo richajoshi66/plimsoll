@@ -19,7 +19,7 @@ describe("the demonstration ledger", () => {
     db = await freshDatabase(admin);
     await migrate(db.owner);
     await seedDemo(db.owner, db.app, account);
-    const api = createApp({ pool: db.app, log: () => undefined });
+    const api = createApp({ pool: db.app, log: () => undefined, webhookKey: Buffer.alloc(32) });
     const login = await api.request("/v1/session", {
       method: "POST",
       headers: { "content-type": "application/json" },

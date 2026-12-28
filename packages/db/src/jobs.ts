@@ -4,15 +4,18 @@
  */
 import type { Pool } from "./client.ts";
 
+/** "more" when there is another step. A step that has to wait for something says how long. */
+export type StepResult = "more" | "done" | { readonly againInSeconds: number };
+
 export interface JobHandler {
-  /** One step. "more" when there is another. */
-  readonly step: (pool: Pool, tenantId: string, subjectId: string) => Promise<"more" | "done">;
+  readonly step: (pool: Pool, tenantId: string, subjectId: string) => Promise<StepResult>;
   /** Called once when the job is given up, to tell the tenant. */
   readonly giveUp: (pool: Pool, tenantId: string, subjectId: string) => Promise<void>;
 }
 
 export interface WorkerOptions {
   readonly pool: Pool;
+  /** By kind of job. Other kinds are left to other workers. */
   readonly handlers: Readonly<Record<string, JobHandler>>;
   readonly log: (event: Record<string, unknown>) => void;
   /** Must be longer than the longest step. */
@@ -35,17 +38,22 @@ interface Job {
 export async function runNextJob(options: WorkerOptions, signal?: AbortSignal): Promise<boolean> {
   const { pool, handlers, log, leaseSeconds = 60, maxAttempts = 5, backoffSeconds = 2 } = options;
   const seconds = (n: number): string => `${n} seconds`;
-  const { rows } = await pool.query<Job>("SELECT * FROM claim_job($1)", [seconds(leaseSeconds)]);
+  const { rows } = await pool.query<Job>("SELECT * FROM claim_job($1, $2)", [
+    seconds(leaseSeconds),
+    Object.keys(handlers),
+  ]);
   const [job] = rows;
   if (!job) return false;
   const about = { job: job.id, kind: job.kind, subject: job.subject_id };
   const handler = handlers[job.kind];
+  if (!handler) throw new Error(`claimed a job of kind ${job.kind}`);
   let { attempts } = job;
   try {
-    if (!handler) throw new Error(`no handler for ${job.kind}`);
     // A worker that crashes never reaches the catch below, so attempts are checked on arrival too.
     if (attempts > maxAttempts) throw new Error("too many attempts");
-    while ((await handler.step(pool, job.tenant_id, job.subject_id)) === "more") {
+    for (;;) {
+      const result = await handler.step(pool, job.tenant_id, job.subject_id);
+      if (result === "done") break;
       const renewed = await pool.query<{ held: boolean }>("SELECT renew_job($1, $2, $3) AS held", [
         job.id,
         job.lease,
@@ -56,8 +64,10 @@ export async function runNextJob(options: WorkerOptions, signal?: AbortSignal): 
         return true;
       }
       attempts = 1; // there was progress, and renew_job counts the same way
-      if (signal?.aborted) {
-        await pool.query("SELECT postpone_job($1, $2, '0', NULL)", [job.id, job.lease]);
+      const wait = result === "more" ? 0 : result.againInSeconds;
+      if (wait > 0 || signal?.aborted) {
+        const later = "SELECT postpone_job($1, $2, $3, NULL)";
+        await pool.query(later, [job.id, job.lease, seconds(wait)]);
         return true;
       }
     }
@@ -68,7 +78,7 @@ export async function runNextJob(options: WorkerOptions, signal?: AbortSignal): 
     const last = attempts >= maxAttempts;
     log({ level: "error", message: last ? "job given up" : "job failed", ...about, error: cause });
     if (last) {
-      await handler?.giveUp(pool, job.tenant_id, job.subject_id);
+      await handler.giveUp(pool, job.tenant_id, job.subject_id);
       await pool.query("SELECT finish_job($1, $2)", [job.id, job.lease]);
     } else {
       const delay = seconds(backoffSeconds * 2 ** (attempts - 1));

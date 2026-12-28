@@ -2,6 +2,8 @@
 import { z } from "@hono/zod-openapi";
 import {
   CAUSES,
+  DELIVERY_STATUSES,
+  EVENTS,
   GROUPINGS,
   IMPORT_STATUSES,
   KEY_STATUSES,
@@ -11,6 +13,8 @@ import {
   SCOPES,
 } from "@plimsoll/db";
 import { DATA_QUALITY, TRANSPORT_MODES } from "@plimsoll/engine";
+
+import { urlProblem } from "./webhooks.ts";
 
 /** No control characters or broken Unicode: PostgreSQL cannot store some of them. */
 const name = z
@@ -426,3 +430,57 @@ export const ApiKeyList = z
     ),
   })
   .openapi("ApiKeyList");
+
+const events = z.array(z.enum(EVENTS)).min(1);
+export const NewWebhook = z
+  .strictObject({
+    url: z
+      .string()
+      .max(500)
+      .superRefine((text, c) => {
+        const message = urlProblem(text);
+        if (message) c.addIssue({ code: "custom", message });
+      })
+      .openapi({ example: "https://example.com/plimsoll" }),
+    events,
+  })
+  .openapi("NewWebhook");
+export const CreatedWebhook = z
+  .object({
+    id: z.uuid(),
+    secret: z.string().openapi({ description: "For checking signatures. Shown here only" }),
+  })
+  .openapi("CreatedWebhook");
+export const WebhookList = z
+  .object({
+    webhooks: z.array(z.object({ id: z.uuid(), url: z.string(), events, createdAt: z.string() })),
+  })
+  .openapi("WebhookList");
+export const DeliveriesQuery = z.object({
+  before: z.uuid().optional(),
+  limit: z.coerce.number().int().min(1).max(100).default(20),
+});
+export const DeliveryList = z
+  .object({
+    deliveries: z.array(
+      z.object({
+        id: z.uuid().openapi({ description: "The webhook-id that the receiver sees" }),
+        webhookId: z.uuid(),
+        type: z.string(),
+        status: z.enum(DELIVERY_STATUSES),
+        createdAt: z.string(),
+        nextAttemptAt: z.string().nullable(),
+        attempts: z.array(
+          z.object({
+            n: z.number().int(),
+            at: z.string(),
+            ms: z.number().int(),
+            statusCode: z.number().int().nullable(),
+            error: z.string().nullable(),
+          }),
+        ),
+      }),
+    ),
+    next: z.uuid().nullable().openapi({ description: "Send as `before` for more" }),
+  })
+  .openapi("DeliveryList");
