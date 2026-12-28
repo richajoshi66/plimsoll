@@ -16,6 +16,7 @@ import {
   onError,
   requireSession,
 } from "./http.ts";
+import { calcRunRoutes } from "./routes/calc-runs.ts";
 import { ledgerRoutes } from "./routes/ledger.ts";
 import { sessionRoutes } from "./routes/session.ts";
 
@@ -91,6 +92,7 @@ export function createApp({ pool, log }: { pool: Pool; log: Log }): Api {
   );
   sessionRoutes(api, pool);
   ledgerRoutes(api, pool);
+  calcRunRoutes(api, pool);
   api.doc31("/openapi.json", DOCUMENT);
   api.notFound((c: Context<Env>) => fail(c, 404, "not_found", "no such path"));
   return api;

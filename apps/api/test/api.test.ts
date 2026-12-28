@@ -1,10 +1,16 @@
 import { readFile } from "node:fs/promises";
 
-import { createPool, recalculate } from "@plimsoll/db";
+import { createPool, runNextJob } from "@plimsoll/db";
 import { describe, expect, it } from "vitest";
 
-import { correctFactors, leg, shipment } from "../../../packages/db/test/support/db.ts";
+import {
+  correctFactors,
+  leg,
+  recalculate,
+  shipment,
+} from "../../../packages/db/test/support/db.ts";
 import { createApp, document } from "../src/app.ts";
+import { HANDLERS } from "../src/jobs.ts";
 import { api, logged, newClient, owner, PASSWORD, pool, read, send } from "./support.ts";
 
 type ErrorBody = { error: { code: string; requestId: string; issues?: { path: string }[] } };
@@ -172,6 +178,26 @@ describe("the ledger over HTTP", () => {
     expect(await read(await call("GET", `/v1/shipments/${saved.id}/lineage?seq=1`))).toMatchObject({
       legs: [{ ttw: { co2eKg: "100.000000", factor: { value: "0.1" } } }],
     });
+  });
+
+  it("recalculates in the background, once per request, for its own tenant", async () => {
+    const { call, family } = await newClient();
+    await call("POST", "/v1/shipments", shipment());
+    await correctFactors(owner, family, "0.2");
+    const period = { from: "2025-01-01", to: "2026-01-01" };
+    const started = await call("POST", "/v1/calc-runs", period);
+    expect(started.status).toBe(202);
+    const location = started.headers.get("location") ?? "";
+    expect(await read(await call("GET", location))).toMatchObject({ status: "queued", seq: null });
+    // Other tests of this file queue work too; whoever comes first does it.
+    await expect
+      .poll(async () => {
+        await runNextJob({ pool, handlers: HANDLERS, log: () => undefined });
+        return read(await call("GET", location));
+      })
+      .toMatchObject({ status: "succeeded", written: 1, seq: 2, ...period });
+    const backwards = { from: period.to, to: period.from };
+    expect((await call("POST", "/v1/calc-runs", backwards)).status).toBe(400);
   });
 
   it("knows no future and no publication that was never made", async () => {

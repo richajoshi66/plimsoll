@@ -1,6 +1,6 @@
 /** What requests and responses look like. The OpenAPI document is generated from these. */
 import { z } from "@hono/zod-openapi";
-import { CAUSES, GROUPINGS, ROLES } from "@plimsoll/db";
+import { CAUSES, GROUPINGS, ROLES, RUN_STATUSES } from "@plimsoll/db";
 import { DATA_QUALITY, TRANSPORT_MODES } from "@plimsoll/engine";
 
 /** No control characters or broken Unicode: PostgreSQL cannot store some of them. */
@@ -212,6 +212,31 @@ export const Lineage = z
     ),
   })
   .openapi("Lineage");
+
+export const Period = z
+  .strictObject({
+    from: day.openapi({ description: "First activity date" }),
+    to: day.openapi({ description: "Activity dates before this day" }),
+  })
+  .refine((p) => p.from < p.to, "from must be before to")
+  .openapi("Period");
+
+export const CalcRun = z
+  .object({
+    id: z.uuid(),
+    from: z.string(),
+    to: z.string(),
+    status: z.enum(RUN_STATUSES),
+    factorSetIds: z.array(z.string()),
+    calculated: z.number().int(),
+    written: z.number().int(),
+    seq: z.number().int().nullable().openapi({
+      description: "The publication this made; null when nothing changed, or not finished",
+    }),
+    runHash: z.string().nullable(),
+    error: z.string().nullable(),
+  })
+  .openapi("CalcRun");
 
 export const FactorSets = z
   .object({

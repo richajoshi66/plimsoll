@@ -3,12 +3,17 @@ import type { FactorSet } from "@plimsoll/factors";
 import { afterAll, inject } from "vitest";
 
 import {
+  type CalcRun,
+  calcRunJob,
   createDatabase,
   createPool,
   createTenant,
   loadFactorSets,
+  type Period,
   type Pool,
+  readCalcRun,
   type ShipmentInput,
+  startCalcRun,
 } from "../../src/index.ts";
 
 /** Filled in by global-setup.ts. */
@@ -33,21 +38,38 @@ export const pools = (): { app: Pool; owner: Pool; admin: Pool } => ({
   admin: open(inject("adminUrl")),
 });
 
-/** A database of its own, for checks that lock whole tables or must start from nothing. */
-export async function withFreshDatabase(
-  admin: Pool,
-  work: (owner: Pool) => Promise<void>,
-): Promise<void> {
+interface FreshDatabase {
+  readonly owner: Pool;
+  readonly app: Pool;
+  readonly drop: () => Promise<void>;
+}
+
+/** A database of its own, for checks that lock whole tables, share a queue or start from nothing. */
+export async function freshDatabase(admin: Pool): Promise<FreshDatabase> {
   const name = `plimsoll_test_fresh_${process.pid}_${Date.now()}`;
   await createDatabase(admin, name);
-  const url = new URL(inject("ownerUrl"));
-  url.pathname = `/${name}`;
-  const owner = createPool(url.href, 2);
-  try {
-    await work(owner);
-  } finally {
-    await owner.end();
+  const inside = (url: string): Pool => {
+    const target = new URL(url);
+    target.pathname = `/${name}`;
+    return createPool(target.href, 4);
+  };
+  const [owner, app] = [inside(inject("ownerUrl")), inside(inject("appUrl"))];
+  const drop = async (): Promise<void> => {
+    await Promise.all([owner.end(), app.end()]);
     await admin.query(`DROP DATABASE ${name} WITH (FORCE)`);
+  };
+  return { owner, app, drop };
+}
+
+export async function withFreshDatabase(
+  admin: Pool,
+  work: (owner: Pool, app: Pool) => Promise<void>,
+): Promise<void> {
+  const { owner, app, drop } = await freshDatabase(admin);
+  try {
+    await work(owner, app);
+  } finally {
+    await drop();
   }
 }
 
@@ -98,6 +120,13 @@ export async function newTenant(owner: Pool): Promise<{ tenant: string; family: 
   const family = newFamily();
   await loadFactorSets(owner, [syntheticSet(`${family}-2025`, "0.1")]);
   return { tenant: await createTenant(owner, "Test Forwarding", family), family };
+}
+
+/** Starts a recalculation and works on it here, without a queue in between. */
+export async function recalculate(pool: Pool, tenant: string, period: Period): Promise<CalcRun> {
+  const id = await startCalcRun(pool, tenant, period);
+  while ((await calcRunJob().step(pool, tenant, id)) === "more");
+  return (await readCalcRun(pool, tenant, id))!;
 }
 
 /** Publishes a corrected edition in place of the first one. */
