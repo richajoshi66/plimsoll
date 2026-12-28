@@ -6,7 +6,7 @@ An auditable freight emissions ledger: every reported number traces back to its 
 
 Shippers now ask forwarders for the emissions of each shipment, and many answers come from spreadsheets. The totals cannot be traced to their inputs, the factors carry no dates, and when a factor is updated, last year's report changes without anyone noticing. Plimsoll is being built so that a number can always answer two questions: why is it this, and what did it say in March?
 
-**Status: the calculation engine is built.** The ledger, the API, imports and the web app are not built yet, and nothing is deployed.
+**Status: the calculation engine and the ledger are built.** The API, imports and the web app are not built yet, and nothing is deployed.
 
 ## What works now
 
@@ -19,6 +19,10 @@ Every line below is enforced by a test or check that runs in CI.
 - **Refusals instead of guesses.** A missing, ambiguous or mismatched factor is reported with a reason. Nothing is substituted.
 - **486 published factors** from the UK Government (2025 and 2026) and the US EPA (2025), each with its source, version, licence and validity ([packages/factors](packages/factors/README.md), [ADR 4](docs/adr/0004-bundle-only-openly-licensed-factors.md)).
 - **Repeatable results.** The same inputs give the same answer and the same hash, in any order. A separate Python calculation agrees with the engine on every digit and input hash of 11 golden vectors.
+- **A past report cannot change.** Every report is pinned to a publication number. An entry superseded today still counts in last month's total, and a calculation that commits late cannot slip in behind a report ([ADR 5](docs/adr/0005-number-publications-under-a-lock.md)).
+- **Differences are explained.** Two reports can be compared leg by leg: activity corrected, factor changed, method changed, added or removed. The listed differences add up to the change in the total.
+- **An append-only ledger.** The database refuses updates and deletes, also from the role that owns the tables. Refusals and removals are entries too.
+- **Tenants kept apart by the database**, with forced row-level security tested as the application's own role ([ADR 6](docs/adr/0006-isolate-tenants-in-the-database.md)).
 
 ## One leg, end to end
 
@@ -36,7 +40,7 @@ The same leg a year earlier uses the 2025 edition and gives 1,181.288640 kg. Thi
 
 ## Run it
 
-Node 24 and pnpm 10.
+Node 24, pnpm 10 and the PostgreSQL 18 programs. The tests start a cluster of their own in `.data/pg`, on a free port, and leave any installed PostgreSQL service alone. Stop it with `pnpm --filter @plimsoll/db dev-db stop`.
 
 ```sh
 pnpm install
