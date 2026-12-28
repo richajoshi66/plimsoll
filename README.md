@@ -26,6 +26,9 @@ Every line below is enforced by a test or check that runs in CI.
 - **An API with a contract** ([openapi.json](apps/api/openapi.json)): sign in, send shipments, and read totals, changes and lineage, now or as of an earlier moment. A test suite built from the contract tries every operation without a session and as another tenant ([ADR 8](docs/adr/0008-sessions-in-the-database.md)).
 - **Recalculation in the background.** It survives a crash of its worker, and its changes appear together or not at all ([ADR 9](docs/adr/0009-queue-jobs-in-postgresql.md)).
 - **CSV imports that can be repeated.** The file is read as a stream. A shipment with a faulty row is rejected as a whole and listed by line and column; the others are saved. Importing the file again changes nothing ([ADR 10](docs/adr/0010-stage-imports-in-the-database.md)).
+- **Fast totals for any point in time**, from summary rows that a random-history test compares with the entries ([ADR 11](docs/adr/0011-summarise-as-differences.md)).
+
+Measured on a laptop with 100,000 legs: about 74,000 legs imported and calculated per minute, and totals by customer in 68 ms (p95). [Hardware, targets and misses](docs/performance/README.md).
 
 ## One leg, end to end
 
@@ -56,7 +59,7 @@ pnpm --filter @plimsoll/api dev   # a local database with the published factors,
 ## Limitations
 
 - Sign-in attempts are not rate limited yet, so the API should not face the internet.
-- Performance has not been measured yet.
+- Publishing a correction of 100,000 legs locks the ledger for about 25 seconds, and new shipments wait. [Performance](docs/performance/README.md) lists this and one other missed target.
 - The bundled factors are national averages, so every result that uses them is graded `default`, the lowest of the three data-quality grades.
 - There are no bundled factors for hubs, inland waterways, or electric and plug-in vans. Those legs are refused unless a user supplies a factor.
 - US EPA factors cover fuel burnt only, so they never produce a full total.

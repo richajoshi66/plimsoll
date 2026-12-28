@@ -72,6 +72,8 @@ describe("migrations", () => {
         "0002_auth.sql",
         "0003_jobs.sql",
         "0004_imports.sql",
+        "0005_rollups.sql",
+        "0006_statistics.sql",
       ]);
     });
   });
@@ -260,8 +262,8 @@ describe("reports", () => {
     await correctFactors(owner, family, "0.2");
     const sets = (await factorSets(app)).filter((set) => set.family === family);
     expect(sets.map(({ id, current, factors }) => [id, current, factors])).toEqual([
-      [`${family}-2025`, false, 2],
-      [`${family}-2025-r2`, true, 2],
+      [`${family}-2025`, false, 3],
+      [`${family}-2025-r2`, true, 3],
     ]);
   });
 
@@ -292,5 +294,9 @@ describe("reports", () => {
       groupBy: "month",
     });
     expect(june.groups.map(({ key, legs: count }) => [key, count])).toEqual([["2025-06", 2]]);
+    // Summaries know whole months only; these periods need the entries.
+    const from = await emissions(app, tenant, { from: "2025-06-02" });
+    const to = await emissions(app, tenant, { to: "2025-06-02" });
+    expect([from.total.legs, to.total.legs]).toEqual([2, 2]);
   });
 });

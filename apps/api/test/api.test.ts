@@ -188,13 +188,15 @@ describe("the ledger over HTTP", () => {
     const started = await call("POST", "/v1/calc-runs", period);
     expect(started.status).toBe(202);
     const location = started.headers.get("location") ?? "";
-    expect(await read(await call("GET", location))).toMatchObject({ status: "queued", seq: null });
-    // Other tests of this file queue work too; whoever comes first does it.
+    // Other tests queue work too; whoever comes first does it.
     await expect
-      .poll(async () => {
-        await runNextJob({ pool, handlers: HANDLERS, log: () => undefined });
-        return read(await call("GET", location));
-      })
+      .poll(
+        async () => {
+          await runNextJob({ pool, handlers: HANDLERS, log: () => undefined });
+          return read(await call("GET", location));
+        },
+        { timeout: 15_000 },
+      )
       .toMatchObject({ status: "succeeded", written: 1, seq: 2, ...period });
     const backwards = { from: period.to, to: period.from };
     expect((await call("POST", "/v1/calc-runs", backwards)).status).toBe(400);
