@@ -15,7 +15,16 @@ import {
   tonnes,
   tonnesDifference,
 } from "../src/lib/format.ts";
-import { assumption, basis, causes, editionOf, mode, reason } from "../src/lib/words.ts";
+import {
+  assumption,
+  basis,
+  causes,
+  editionOf,
+  importState,
+  isOver,
+  mode,
+  reason,
+} from "../src/lib/words.ts";
 
 describe("numbers", () => {
   it("keep digits that a JavaScript number would lose", () => {
@@ -106,5 +115,17 @@ describe("words", () => {
     expect([basis("gcd"), basis("new")]).toEqual(["Great-circle distance", "new"]);
     expect([reason("import"), assumption("new")]).toEqual(["File import", "new"]);
     expect(editionOf("uk-ghg-2026/27_304_3132_14_1")).toBe("uk-ghg-2026");
+  });
+
+  it("say where an import stands, and whether the page should keep asking", () => {
+    const states = ["receiving", "queued", "running", "succeeded", "failed"] as const;
+    expect(states.map(importState)).toEqual([
+      "Arriving",
+      "Waiting",
+      "Working on it",
+      "Finished",
+      "Stopped",
+    ]);
+    expect(states.filter(isOver)).toEqual(["succeeded", "failed"]);
   });
 });
