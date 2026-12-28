@@ -1,0 +1,29 @@
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+
+# Node
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+
+# Python (the independent checks)
+__pycache__/
+*.py[cod]
+
+# Project-local PostgreSQL and downloaded publisher files, never committed
+.data/
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+
+# Editors and operating systems
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
