@@ -100,6 +100,7 @@ describe("shipments", () => {
       ttwCo2eKg: "100.000000",
       wtwCo2eKg: "120.000000",
       tonneKm: "1000.0000",
+      intensityG: "120.00",
       legs: 1,
       refused: 0,
       withoutFuelProduction: 0,
@@ -225,23 +226,37 @@ describe("changes", () => {
     const same = leg("same", "7");
     await saveShipment(app, tenant, shipment({ legs: [same, leg("a", "10"), leg("b", "20")] }));
     await saveShipment(app, tenant, shipment({ legs: [same, leg("a", "15"), leg("c", "1")] }));
-    const { changes: list, changedLegs, ttwDeltaKg } = await changes(app, tenant, 1, 2);
+    const report = await changes(app, tenant, 1, 2);
+    const { changes: list, changedLegs, ttwDeltaKg, summary } = report;
     expect(list.map(({ leg: name, causes, ttwDeltaKg: kg }) => [name, causes, kg])).toEqual([
       ["b", ["removed"], "-200.000000"],
       ["a", ["activity_corrected"], "50.000000"],
       ["c", ["added"], "10.000000"],
     ]);
     expect([changedLegs, ttwDeltaKg]).toEqual([3, "-140.000000"]);
+    expect(summary).toEqual([
+      { causes: ["removed"], legs: 1, ttwDeltaKg: "-200.000000" },
+      { causes: ["activity_corrected"], legs: 1, ttwDeltaKg: "50.000000" },
+      { causes: ["added"], legs: 1, ttwDeltaKg: "10.000000" },
+    ]);
     // The totals agree with the explanation, even when the list is cut short.
     const [before, after] = await Promise.all([1, 2].map((seq) => emissions(app, tenant, { seq })));
     expect([before?.total.ttwCo2eKg, after?.total.ttwCo2eKg]).toEqual(["370.000000", "230.000000"]);
-    expect(await changes(app, tenant, 1, 2, 1)).toMatchObject({ changedLegs: 3, ttwDeltaKg });
+    expect(await changes(app, tenant, 1, 2, 1)).toMatchObject({
+      changedLegs: 3,
+      ttwDeltaKg,
+      summary,
+    });
   });
 
   it("are empty between a report and itself", async () => {
     const { tenant } = await newTenant(owner);
     await saveShipment(app, tenant, shipment());
-    expect(await changes(app, tenant, 1, 1)).toMatchObject({ changedLegs: 0, changes: [] });
+    expect(await changes(app, tenant, 1, 1)).toMatchObject({
+      changedLegs: 0,
+      summary: [],
+      changes: [],
+    });
   });
 
   it("follow a leg that is removed and comes back", async () => {

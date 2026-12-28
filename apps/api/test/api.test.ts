@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 
 import { createPool, runNextJob } from "@plimsoll/db";
+import { FACTOR_SETS } from "@plimsoll/factors";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -22,6 +23,10 @@ describe("the contract", () => {
     const committed = await readFile(new URL("../openapi.json", import.meta.url), "utf8");
     expect(JSON.parse(committed)).toEqual(JSON.parse(JSON.stringify(document(api))));
     expect(await read(await send("GET", "/v1/openapi.json"))).toEqual(JSON.parse(committed));
+    // An example is copied, so it must name a factor that exists.
+    const [, example] = /"example": "(hgv[^"]+)"/.exec(committed) ?? [];
+    const published = FACTOR_SETS.flatMap((set) => set.factors.map((factor) => factor.category));
+    expect(published).toContain(example);
   });
 });
 
@@ -34,6 +39,7 @@ describe("sessions", () => {
     expect(await read(await call("GET", "/v1/session"))).toMatchObject({
       email,
       tenantId: tenant,
+      tenantName: "Test Forwarding",
       role: "analyst",
     });
   });
@@ -113,6 +119,10 @@ describe("requests", () => {
     "/v1/emissions/changes",
     "/v1/emissions/changes?from_seq=0&from_as_of=2025-01-01T00:00:00Z",
     "/v1/shipments/1/lineage",
+    "/v1/shipments?after=1;drop",
+    "/v1/shipments?mode=teleport",
+    "/v1/shipments?seq=1&as_of=2025-01-01T00:00:00Z",
+    "/v1/publications?limit=0",
   ])("%s is refused", async (path) => {
     const { call } = await newClient();
     expect((await call("GET", path)).status).toBe(400);
@@ -178,6 +188,60 @@ describe("the ledger over HTTP", () => {
     expect(await read(await call("GET", `/v1/shipments/${saved.id}/lineage?seq=1`))).toMatchObject({
       legs: [{ ttw: { co2eKg: "100.000000", factor: { value: "0.1" } } }],
     });
+  });
+
+  it("pages through shipments and publications without repeating or losing any", async () => {
+    const { call } = await newClient();
+    // Two shipments of the same size, so that the order needs its tie-break.
+    for (const [ref, tonnes] of Object.entries({ a: "3", b: "5", c: "5", d: "1", e: "0.000001" })) {
+      const body = shipment({ externalId: ref, legs: [leg("1", tonnes)] });
+      expect((await call("POST", "/v1/shipments", body)).status).toBe(200);
+    }
+    type Page = { shipments: { externalId: string }[]; next: string | null };
+    const seen: string[][] = [];
+    for (let after = ""; ;) {
+      const page = await read<Page>(await call("GET", `/v1/shipments?limit=2${after}`));
+      seen.push(page.shipments.map(({ externalId }) => externalId));
+      if (page.next === null) break;
+      after = `&after=${encodeURIComponent(page.next)}`;
+    }
+    expect(seen.map((page) => page.length)).toEqual([2, 2, 1]);
+    expect(seen.flat().slice(0, 2).sort()).toEqual(["b", "c"]);
+    expect(seen.flat().slice(2)).toEqual(["a", "d", "e"]);
+
+    type History = { publications: { seq: number }[]; next: number | null };
+    const first = await read<History>(await call("GET", "/v1/publications?limit=3"));
+    expect([first.publications.map(({ seq }) => seq), first.next]).toEqual([[5, 4, 3], 3]);
+    const rest = await read<History>(await call("GET", "/v1/publications?limit=3&before=3"));
+    expect([rest.publications.map(({ seq }) => seq), rest.next]).toEqual([[2, 1], null]);
+  });
+
+  it("lists the shipments behind each group, then and now", async () => {
+    const { call } = await newClient();
+    const legs = [
+      leg("in", "10"),
+      leg("later", "20", { activityDate: "2025-07-01" }),
+      leg("none", "1", { category: "synthetic/unknown" }),
+    ];
+    await call("POST", "/v1/shipments", shipment({ legs }));
+    const other = { externalId: "S-2", customer: { externalId: "C-2", name: "Two" } };
+    await call("POST", "/v1/shipments", shipment({ ...other, origin: "Graz" }));
+    await call("POST", "/v1/shipments", shipment({ ...other, origin: "Linz" }));
+    const list = async (query: string): Promise<unknown[][]> => {
+      const { shipments } = await read<{ shipments: Record<string, unknown>[] }>(
+        await call("GET", `/v1/shipments?${query}`),
+      );
+      return shipments.map((s) => [s["externalId"], s["ttwCo2eKg"], s["wtwCo2eKg"], s["refused"]]);
+    };
+    expect(await list("customer=C-1")).toEqual([["S-1", "300.000000", null, 1]]);
+    // Only the legs that match, so that the rows add up to the filtered group.
+    expect(await list("from=2025-07-01&to=2025-08-01")).toEqual([
+      ["S-1", "200.000000", "240.000000", 0],
+    ]);
+    expect(await list("mode=sea")).toEqual([]);
+    const lane = encodeURIComponent("Graz > Vienna");
+    expect(await list(`lane=${lane}`)).toEqual([]);
+    expect(await list(`lane=${lane}&seq=2`)).toEqual([["S-2", "100.000000", "120.000000", 0]]);
   });
 
   it("recalculates in the background, once per request, for its own tenant", async () => {

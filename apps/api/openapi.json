@@ -33,12 +33,15 @@
             "type": "string",
             "format": "uuid"
           },
+          "tenantName": {
+            "type": "string"
+          },
           "role": {
             "type": "string",
             "enum": ["admin", "analyst", "auditor"]
           }
         },
-        "required": ["userId", "email", "tenantId", "role"]
+        "required": ["userId", "email", "tenantId", "tenantName", "role"]
       },
       "Error": {
         "type": "object",
@@ -183,7 +186,7 @@
                       "type": "string",
                       "minLength": 1,
                       "maxLength": 200,
-                      "example": "hgv-all-diesel/articulated-over-33t/average-laden"
+                      "example": "hgv-non-refrigerated-all-diesel/articulated-over-33t/average-laden"
                     },
                     "mass": {
                       "type": "object",
@@ -300,6 +303,172 @@
         },
         "required": ["externalId", "customer", "origin", "destination", "legs"],
         "additionalProperties": false
+      },
+      "ShipmentList": {
+        "type": "object",
+        "properties": {
+          "seq": {
+            "type": "integer"
+          },
+          "publishedAt": {
+            "type": ["string", "null"]
+          },
+          "shipments": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "externalId": {
+                  "type": "string"
+                },
+                "customer": {
+                  "type": "object",
+                  "properties": {
+                    "externalId": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    }
+                  },
+                  "required": ["externalId", "name"]
+                },
+                "origin": {
+                  "type": "string"
+                },
+                "destination": {
+                  "type": "string"
+                },
+                "firstDate": {
+                  "type": "string"
+                },
+                "ttwCo2eKg": {
+                  "type": "string",
+                  "example": "974.047200",
+                  "description": "Fuel burnt, over the legs that have a number"
+                },
+                "wtwCo2eKg": {
+                  "type": ["string", "null"],
+                  "example": "974.047200",
+                  "description": "Fuel burnt and produced. Null unless every leg has both"
+                },
+                "tonneKm": {
+                  "type": "string"
+                },
+                "intensityG": {
+                  "type": ["string", "null"],
+                  "example": "101.16",
+                  "description": "Grams of CO2e per tonne-km, from the total. Null when there is no total"
+                },
+                "legs": {
+                  "type": "integer"
+                },
+                "refused": {
+                  "type": "integer"
+                },
+                "withoutFuelProduction": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "id",
+                "externalId",
+                "customer",
+                "origin",
+                "destination",
+                "firstDate",
+                "ttwCo2eKg",
+                "wtwCo2eKg",
+                "tonneKm",
+                "intensityG",
+                "legs",
+                "refused",
+                "withoutFuelProduction"
+              ]
+            }
+          },
+          "next": {
+            "type": ["string", "null"],
+            "description": "Send as `after` for more"
+          }
+        },
+        "required": ["seq", "publishedAt", "shipments", "next"]
+      },
+      "PublicationList": {
+        "type": "object",
+        "properties": {
+          "publications": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "seq": {
+                  "type": "integer"
+                },
+                "publishedAt": {
+                  "type": "string"
+                },
+                "reason": {
+                  "type": "string",
+                  "enum": ["shipment", "recalculation", "import"]
+                },
+                "factorSetIds": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "methodVersion": {
+                  "type": "string"
+                },
+                "runHash": {
+                  "type": "string"
+                },
+                "total": {
+                  "type": "object",
+                  "properties": {
+                    "ttwCo2eKg": {
+                      "type": "string",
+                      "example": "974.047200",
+                      "description": "Kilograms of CO2e"
+                    },
+                    "wtwCo2eKg": {
+                      "type": ["string", "null"],
+                      "example": "974.047200",
+                      "description": "Kilograms of CO2e"
+                    },
+                    "legs": {
+                      "type": "integer"
+                    },
+                    "refused": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": ["ttwCo2eKg", "wtwCo2eKg", "legs", "refused"],
+                  "description": "The whole ledger after this publication"
+                }
+              },
+              "required": [
+                "seq",
+                "publishedAt",
+                "reason",
+                "factorSetIds",
+                "methodVersion",
+                "runHash",
+                "total"
+              ]
+            }
+          },
+          "next": {
+            "type": ["integer", "null"],
+            "description": "Send as `before` for more"
+          }
+        },
+        "required": ["publications", "next"]
       },
       "Lineage": {
         "type": "object",
@@ -489,6 +658,11 @@
               "tonneKm": {
                 "type": "string"
               },
+              "intensityG": {
+                "type": ["string", "null"],
+                "example": "101.16",
+                "description": "Grams of CO2e per tonne-km, from the total. Null when there is no total"
+              },
               "legs": {
                 "type": "integer"
               },
@@ -503,6 +677,7 @@
               "ttwCo2eKg",
               "wtwCo2eKg",
               "tonneKm",
+              "intensityG",
               "legs",
               "refused",
               "withoutFuelProduction"
@@ -532,6 +707,11 @@
                 "tonneKm": {
                   "type": "string"
                 },
+                "intensityG": {
+                  "type": ["string", "null"],
+                  "example": "101.16",
+                  "description": "Grams of CO2e per tonne-km, from the total. Null when there is no total"
+                },
                 "legs": {
                   "type": "integer"
                 },
@@ -548,6 +728,7 @@
                 "ttwCo2eKg",
                 "wtwCo2eKg",
                 "tonneKm",
+                "intensityG",
                 "legs",
                 "refused",
                 "withoutFuelProduction"
@@ -573,6 +754,38 @@
             "type": "string",
             "example": "974.047200",
             "description": "Kilograms of CO2e"
+          },
+          "summary": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "causes": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "added",
+                      "removed",
+                      "activity_corrected",
+                      "factor_changed",
+                      "method_changed",
+                      "shipment_details_changed"
+                    ]
+                  }
+                },
+                "legs": {
+                  "type": "integer"
+                },
+                "ttwDeltaKg": {
+                  "type": "string",
+                  "example": "974.047200",
+                  "description": "Kilograms of CO2e"
+                }
+              },
+              "required": ["causes", "legs", "ttwDeltaKg"]
+            },
+            "description": "All changed legs by cause; the lines add up to the difference"
           },
           "changes": {
             "type": "array",
@@ -627,7 +840,7 @@
             }
           }
         },
-        "required": ["fromSeq", "toSeq", "changedLegs", "ttwDeltaKg", "changes"]
+        "required": ["fromSeq", "toSeq", "changedLegs", "ttwDeltaKg", "summary", "changes"]
       },
       "ChangeSide": {
         "type": ["object", "null"],
@@ -995,6 +1208,176 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "summary": "The shipments behind a total, largest first",
+        "description": "With a filter on mode or date, a shipment shows only the legs that match, so the rows add up to the group of the emissions report with the same filter.",
+        "parameters": [
+          {
+            "schema": {
+              "type": ["integer", "null"],
+              "minimum": 0,
+              "maximum": 2147483647,
+              "description": "A publication number from an earlier report"
+            },
+            "required": false,
+            "description": "A publication number from an earlier report",
+            "name": "seq",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "description": "The ledger as it stood at this moment"
+            },
+            "required": false,
+            "description": "The ledger as it stood at this moment",
+            "name": "as_of",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "description": "Your reference for the customer"
+            },
+            "required": false,
+            "description": "Your reference for the customer",
+            "name": "customer",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 403,
+              "example": "Hamburg > Vienna"
+            },
+            "required": false,
+            "name": "lane",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": ["road", "rail", "sea", "air", "inland_waterway", "hub"]
+            },
+            "required": false,
+            "name": "mode",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "example": "2026-03-01",
+              "description": "First activity date"
+            },
+            "required": false,
+            "description": "First activity date",
+            "name": "from",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "example": "2026-03-01",
+              "description": "Activity dates before this day"
+            },
+            "required": false,
+            "description": "Activity dates before this day",
+            "name": "to",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "description": "`next` from the previous page"
+            },
+            "required": false,
+            "description": "`next` from the previous page",
+            "name": "after",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShipmentList"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such publication",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/publications": {
+      "get": {
+        "summary": "The ledger's history, newest first",
+        "parameters": [
+          {
+            "schema": {
+              "type": ["integer", "null"],
+              "minimum": 0,
+              "maximum": 2147483647,
+              "description": "`next` from the previous page"
+            },
+            "required": false,
+            "description": "`next` from the previous page",
+            "name": "before",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 500,
+              "default": 100
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicationList"
                 }
               }
             }

@@ -1,18 +1,11 @@
-/** Starts the local cluster, a database with the published factors and one account, and the API. */
+/** Starts the local cluster, a database with the demonstration ledger and one account, and the API. */
 import { randomBytes } from "node:crypto";
 
-import {
-  createDatabase,
-  createPool,
-  createRoles,
-  createTenant,
-  createUser,
-  loadFactorSets,
-  migrate,
-} from "@plimsoll/db";
+import { createDatabase, createPool, createRoles, loadFactorSets, migrate } from "@plimsoll/db";
 import { FACTOR_SETS } from "@plimsoll/factors";
 
 import { startCluster } from "../../../packages/db/scripts/dev-db.ts";
+import { seedDemo } from "./demo.ts";
 
 const NAME = "plimsoll_dev";
 const admin = createPool(await startCluster(), 1);
@@ -30,16 +23,17 @@ const urlFor = async (role: string): Promise<string> => {
 };
 const owner = createPool(await urlFor("plimsoll_owner"), 1);
 await migrate(owner);
-await loadFactorSets(owner, FACTOR_SETS);
 if (isNew) {
-  const tenantId = await createTenant(owner, "Demo Forwarding", "uk-ghg");
   const account = {
     email: "analyst@example.invalid",
-    password: randomBytes(9).toString("base64url"),
+    password: process.env["PLIMSOLL_DEV_PASSWORD"] ?? randomBytes(9).toString("base64url"),
   };
-  await createUser(owner, { ...account, tenantId, role: "analyst" });
+  const app = createPool(await urlFor("plimsoll_app"));
+  await seedDemo(owner, app, account);
+  await app.end();
   console.log(`Account for this local database, shown once: ${account.email} ${account.password}`);
 }
+await loadFactorSets(owner, FACTOR_SETS);
 await owner.end();
 
 process.env["DATABASE_URL"] = await urlFor("plimsoll_app");

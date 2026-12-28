@@ -10,6 +10,8 @@ import {
   createTenant,
   emissions,
   GROUPINGS,
+  listPublications,
+  listShipments,
   type Pool,
   saveShipment,
   seqAt,
@@ -301,8 +303,31 @@ describe("any history", () => {
           }
         }
         for (const [from, before] of model.entries()) {
-          const { ttwDeltaKg } = await changes(app, tenant, from, "latest");
+          const { ttwDeltaKg, changedLegs, summary } = await changes(app, tenant, from, "latest");
           expect(ttwDeltaKg).toBe(`${model.at(-1)! - before}.000000`);
+          expect(summary.reduce((sum, line) => sum + line.legs, 0)).toBe(changedLegs);
+          expect(summary.reduce((sum, line) => sum + Number(line.ttwDeltaKg), 0)).toBe(
+            Number(ttwDeltaKg),
+          );
+        }
+        // The history shows each total as the report of that publication does.
+        const history = await listPublications(app, tenant);
+        expect(history.map(({ seq }) => seq)).toEqual([...model.keys()].slice(1).reverse());
+        for (const { seq, total } of history) {
+          const { ttwCo2eKg, wtwCo2eKg, legs, refused } = (await emissions(app, tenant, { seq }))
+            .total;
+          expect(total).toEqual({ ttwCo2eKg, wtwCo2eKg, legs, refused });
+        }
+        // The shipments behind a group add up to the group.
+        for (const seq of model.keys()) {
+          const report = await emissions(app, tenant, { seq });
+          for (const { key, ttwCo2eKg, wtwCo2eKg, legs } of report.groups) {
+            const { shipments } = await listShipments(app, tenant, { seq, customer: key });
+            // This history has one shipment, so its row is the group.
+            expect(shipments).toMatchObject([{ ttwCo2eKg, wtwCo2eKg, legs }]);
+          }
+          const all = await listShipments(app, tenant, { seq });
+          expect(all.shipments).toHaveLength(report.groups.length);
         }
         // A second way to say "current as of": the last entry of each leg.
         const { rows } = await withTenant(app, tenant, (tx) =>

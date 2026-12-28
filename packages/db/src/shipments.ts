@@ -51,6 +51,13 @@ export const createTenant = (owner: Pool, name: string, factorFamily: string): P
     return id.id;
   });
 
+export const tenantName = (pool: Pool, tenantId: string): Promise<string> =>
+  withTenant(
+    pool,
+    tenantId,
+    async (tx) => (await one<{ name: string }>(tx, "SELECT name FROM tenants")).name,
+  );
+
 export const saveShipment = (
   pool: Pool,
   tenantId: string,

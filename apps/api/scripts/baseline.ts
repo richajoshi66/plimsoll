@@ -221,6 +221,9 @@ try {
     "emissions by customer, before the correction": `/emissions?seq=${firstSeq}`,
     "emissions by month, latest": "/emissions?group_by=month",
     "emissions by lane, one month": "/emissions?group_by=lane&from=2025-06-01&to=2025-07-01",
+    "the largest shipments, latest": "/shipments",
+    "the largest shipments of one customer": "/shipments?customer=C-7",
+    "the last 100 publications": "/publications",
     "changes made by the correction": `/emissions/changes?from_seq=${firstSeq}`,
     "lineage of one shipment": `/shipments/${changes[0]?.shipmentId ?? ""}/lineage`,
   };

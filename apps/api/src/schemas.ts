@@ -1,6 +1,13 @@
 /** What requests and responses look like. The OpenAPI document is generated from these. */
 import { z } from "@hono/zod-openapi";
-import { CAUSES, GROUPINGS, IMPORT_STATUSES, ROLES, RUN_STATUSES } from "@plimsoll/db";
+import {
+  CAUSES,
+  GROUPINGS,
+  IMPORT_STATUSES,
+  PUBLICATION_REASONS,
+  ROLES,
+  RUN_STATUSES,
+} from "@plimsoll/db";
 import { DATA_QUALITY, TRANSPORT_MODES } from "@plimsoll/engine";
 
 /** No control characters or broken Unicode: PostgreSQL cannot store some of them. */
@@ -35,7 +42,9 @@ const TransportLeg = z.strictObject({
   kind: z.literal("transport"),
   id: name.openapi({ description: "Your reference, unique within the shipment" }),
   mode: z.enum(TRANSPORT_MODES),
-  category: name.openapi({ example: "hgv-all-diesel/articulated-over-33t/average-laden" }),
+  category: name.openapi({
+    example: "hgv-non-refrigerated-all-diesel/articulated-over-33t/average-laden",
+  }),
   mass,
   distance: z.strictObject({
     value: quantity,
@@ -92,6 +101,7 @@ export const Session = z
     userId: z.uuid(),
     email: z.string(),
     tenantId: z.uuid(),
+    tenantName: z.string(),
     role: z.enum(ROLES),
   })
   .openapi("Session");
@@ -128,6 +138,10 @@ const totals = {
     description: "Fuel burnt and produced. Null unless every leg has both",
   }),
   tonneKm: z.string(),
+  intensityG: z.string().nullable().openapi({
+    example: "101.16",
+    description: "Grams of CO2e per tonne-km, from the total. Null when there is no total",
+  }),
   legs: z.number().int(),
   refused: z.number().int(),
   withoutFuelProduction: z.number().int(),
@@ -140,6 +154,70 @@ export const EmissionsReport = z
     groups: z.array(z.object({ key: z.string(), label: z.string(), ...totals })),
   })
   .openapi("EmissionsReport");
+
+const cursor = z
+  .string()
+  .regex(/^\d{1,24}\.\d{6}~[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/, "not a cursor of this list")
+  .transform((text) => {
+    const [ttwCo2eKg = "", id = ""] = text.split("~");
+    return { ttwCo2eKg, id };
+  })
+  .openapi({ type: "string" });
+export const ShipmentsQuery = At.extend({
+  customer: name.optional().openapi({ description: "Your reference for the customer" }),
+  lane: z.string().min(1).max(403).optional().openapi({ example: "Hamburg > Vienna" }),
+  mode: z.enum([...TRANSPORT_MODES, "hub"]).optional(),
+  from: day.optional().openapi({ description: "First activity date" }),
+  to: day.optional().openapi({ description: "Activity dates before this day" }),
+  after: cursor.optional().openapi({ description: "`next` from the previous page" }),
+  limit: z.coerce.number().int().min(1).max(200).default(50),
+}).refine((q) => q.seq === undefined || !q.as_of, onePoint);
+export const ShipmentList = z
+  .object({
+    seq: z.number().int(),
+    publishedAt: z.string().nullable(),
+    shipments: z.array(
+      z.object({
+        id: z.uuid(),
+        externalId: z.string(),
+        customer: z.object({ externalId: z.string(), name: z.string() }),
+        origin: z.string(),
+        destination: z.string(),
+        firstDate: z.string(),
+        ...totals,
+      }),
+    ),
+    next: z.string().nullable().openapi({ description: "Send as `after` for more" }),
+  })
+  .openapi("ShipmentList");
+
+export const PublicationsQuery = z.object({
+  before: seq.optional().openapi({ description: "`next` from the previous page" }),
+  limit: z.coerce.number().int().min(1).max(500).default(100),
+});
+export const PublicationList = z
+  .object({
+    publications: z.array(
+      z.object({
+        seq: z.number().int(),
+        publishedAt: z.string(),
+        reason: z.enum(PUBLICATION_REASONS),
+        factorSetIds: z.array(z.string()),
+        methodVersion: z.string(),
+        runHash: z.string(),
+        total: z
+          .object({
+            ttwCo2eKg: kg,
+            wtwCo2eKg: kg.nullable(),
+            legs: z.number().int(),
+            refused: z.number().int(),
+          })
+          .openapi({ description: "The whole ledger after this publication" }),
+      }),
+    ),
+    next: z.number().int().nullable().openapi({ description: "Send as `before` for more" }),
+  })
+  .openapi("PublicationList");
 
 const ChangeSide = z
   .object({
@@ -157,6 +235,9 @@ export const ChangeReport = z
     toSeq: z.number().int(),
     changedLegs: z.number().int(),
     ttwDeltaKg: kg,
+    summary: z
+      .array(z.object({ causes: z.array(z.enum(CAUSES)), legs: z.number().int(), ttwDeltaKg: kg }))
+      .openapi({ description: "All changed legs by cause; the lines add up to the difference" }),
     changes: z.array(
       z.object({
         shipmentId: z.uuid(),

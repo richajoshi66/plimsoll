@@ -27,8 +27,10 @@ packages/db/               # PostgreSQL 18: schema, writing and reading the ledg
 ├── src/calc-runs.ts       # recalculation: calculated in chunks, published at once
 ├── src/imports.ts        # staged rows to shipments, in batches
 ├── src/reports.ts         # totals, changes and lineage, pinned to a publication number
+├── src/browse.ts          # the shipments behind a total, and the history
 └── scripts/dev-db.ts      # the project's own local cluster, in .data/pg
 apps/api/                  # Hono API; openapi.json is generated from src/schemas.ts and the routes
+├── scripts/demo.ts        # the demonstration ledger: invented shipments, published factors
 └── test/isolation.test.ts # every operation in the document, tried by the wrong people
 tools/                     # Python: extract_factors.py, check_vectors.py
 scripts/architecture.test.ts  # the canaries: one deliberately bad snippet per rule

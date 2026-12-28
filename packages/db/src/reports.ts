@@ -1,4 +1,5 @@
 /** Reading the ledger. Every report is pinned to one publication number and returns it. */
+import { decimal, Rational, toFixedHalfEven } from "@plimsoll/engine";
 import pg from "pg";
 
 import { one, type Pool, type Tx, withTenant } from "./client.ts";
@@ -12,9 +13,21 @@ export interface Totals {
   /** Null unless every leg was calculated with both stages: a part is never shown as a total. */
   readonly wtwCo2eKg: string | null;
   readonly tonneKm: string;
+  /** Grams per tonne-km, from the total. Null without a total or without any transport. */
+  readonly intensityG: string | null;
   readonly legs: number;
   readonly refused: number;
   readonly withoutFuelProduction: number;
+}
+
+/**
+ * The "total GHG emission intensity" of a report: GLEC Framework v3.0, Section 2, Chapter 1. Hub
+ * operations count in the total (Section 1, Chapter 2) and have no tonne-km of their own.
+ */
+export function intensityOf(wtwCo2eKg: string | null, tonneKm: string): string | null {
+  const activity = decimal(tonneKm);
+  if (wtwCo2eKg === null || !activity.isPositive()) return null;
+  return toFixedHalfEven(decimal(wtwCo2eKg).mul(Rational.of(1000n)).div(activity), 2);
 }
 
 export interface EmissionsReport {
@@ -44,7 +57,7 @@ const GROUP_SQL: Record<Grouping, readonly [key: string, label: string]> = {
 };
 
 const ISO = `'YYYY-MM-DD"T"HH24:MI:SS.US"Z"'`;
-const isoUtc = (column: string): string => `to_char(${column} AT TIME ZONE 'UTC', ${ISO})`;
+export const isoUtc = (column: string): string => `to_char(${column} AT TIME ZONE 'UTC', ${ISO})`;
 
 /**
  * Turns a moment into the last publication at that moment. A separate transaction, because it
@@ -66,7 +79,7 @@ export async function seqAt(pool: Pool, tenantId: string, moment: string): Promi
   }
 }
 
-async function pin(
+export async function pin(
   tx: Tx,
   seq: number | "latest",
 ): Promise<Pick<EmissionsReport, "seq" | "publishedAt">> {
@@ -142,7 +155,11 @@ export const emissions = (
     const sql = summarised ? summarySql(groupBy) : emissionsSql(groupBy);
     // One statement for groups and total, so they cannot disagree.
     const { rows } = await tx.query<
-      Totals & { readonly key: string; readonly label: string; readonly whole: boolean }
+      Omit<Totals, "intensityG"> & {
+        readonly key: string;
+        readonly label: string;
+        readonly whole: boolean;
+      }
     >(sql, [pinned.seq, from ?? null, to ?? null]);
     const strip = (row: (typeof rows)[number]): EmissionsReport["groups"][number] => ({
       key: row.key,
@@ -150,6 +167,7 @@ export const emissions = (
       ttwCo2eKg: row.ttwCo2eKg,
       wtwCo2eKg: row.wtwCo2eKg,
       tonneKm: row.tonneKm,
+      intensityG: intensityOf(row.wtwCo2eKg, row.tonneKm),
       legs: row.legs,
       refused: row.refused,
       withoutFuelProduction: row.withoutFuelProduction,
@@ -195,7 +213,13 @@ export interface ChangeReport {
   readonly toSeq: number;
   readonly changedLegs: number;
   readonly ttwDeltaKg: string;
-  /** The largest changes first, at most `limit` of them. The two figures above cover them all. */
+  /** Every changed leg in exactly one line, so the lines add up to the two figures above. */
+  readonly summary: readonly {
+    readonly causes: readonly Cause[];
+    readonly legs: number;
+    readonly ttwDeltaKg: string;
+  }[];
+  /** The largest changes first, at most `limit` of them. */
   readonly changes: readonly Change[];
 }
 
@@ -219,7 +243,9 @@ export const changes = (
   withTenant(pool, tenantId, async (tx) => {
     const start = await pin(tx, from);
     const end = await pin(tx, to);
-    const { rows } = await tx.query<Change & { changed: number; total: string }>(
+    const { rows } = await tx.query<
+      Change & { summary: ChangeReport["summary"]; changed: number; total: string }
+    >(
       `WITH a AS (SELECT * FROM ledger_at($1)), b AS (SELECT * FROM ledger_at($2)),
        pairs AS (
          SELECT coalesce(a.leg_id, b.leg_id) AS leg_id, a.id AS a_id, b.id AS b_id,
@@ -247,25 +273,34 @@ export const changes = (
            LEFT JOIN shipment_revisions sb
              ON sb.tenant_id = rb.tenant_id AND sb.id = rb.shipment_revision_id
           WHERE NOT (absent_before AND absent_after)),
-       listed AS (
-         SELECT *, (count(*) OVER ())::integer AS changed,
-                (sum(delta) OVER ())::numeric(30,6)::text AS total
-           FROM explained
-          -- A new revision of the shipment also gives its untouched legs a new entry.
-          WHERE absent_before OR absent_after OR activity OR factor OR method OR details
-          ORDER BY abs(delta) DESC, leg_id LIMIT $3)
+       caused AS (
+         SELECT *, CASE WHEN absent_before THEN ARRAY['added']
+                        WHEN absent_after THEN ARRAY['removed']
+                        ELSE array_remove(ARRAY[
+                          CASE WHEN activity THEN 'activity_corrected' END,
+                          CASE WHEN factor THEN 'factor_changed' END,
+                          CASE WHEN method THEN 'method_changed' END,
+                          CASE WHEN details THEN 'shipment_details_changed' END], NULL)
+                   END AS causes
+           FROM explained),
+       -- A new revision of the shipment also gives its untouched legs a new entry.
+       differing AS MATERIALIZED (SELECT * FROM caused WHERE cardinality(causes) > 0),
+       by_cause AS (
+         SELECT causes, count(*)::integer AS legs, sum(delta) AS delta
+           FROM differing GROUP BY causes),
+       whole AS (
+         SELECT sum(legs)::integer AS changed, sum(delta)::numeric(30,6)::text AS total,
+                jsonb_agg(jsonb_build_object('causes', causes, 'legs', legs,
+                            'ttwDeltaKg', delta::numeric(30,6)::text)
+                          ORDER BY abs(delta) DESC, causes) AS summary
+           FROM by_cause),
+       listed AS (SELECT * FROM differing ORDER BY abs(delta) DESC, leg_id LIMIT $3)
        SELECT s.id AS "shipmentId", s.external_id AS shipment, l.reference AS leg,
               ${side("a")} AS before, ${side("b")} AS after,
               p.delta::numeric(20,6)::text AS "ttwDeltaKg",
-              CASE WHEN absent_before THEN ARRAY['added']
-                   WHEN absent_after THEN ARRAY['removed']
-                   ELSE array_remove(ARRAY[
-                     CASE WHEN activity THEN 'activity_corrected' END,
-                     CASE WHEN factor THEN 'factor_changed' END,
-                     CASE WHEN method THEN 'method_changed' END,
-                     CASE WHEN details THEN 'shipment_details_changed' END], NULL) END AS causes,
-              p.changed, p.total
+              p.causes, whole.changed, whole.total, whole.summary
          FROM listed p
+         CROSS JOIN whole
          JOIN legs l ON l.tenant_id = app_tenant() AND l.id = p.leg_id
          JOIN shipments s ON s.tenant_id = l.tenant_id AND s.id = l.shipment_id
          LEFT JOIN ledger_entries a ON a.tenant_id = app_tenant() AND a.id = p.a_id
@@ -278,7 +313,10 @@ export const changes = (
       toSeq: end.seq,
       changedLegs: rows[0]?.changed ?? 0,
       ttwDeltaKg: rows[0]?.total ?? "0.000000",
-      changes: rows.map(({ changed: _changed, total: _total, ...change }) => change),
+      summary: rows[0]?.summary ?? [],
+      changes: rows.map(
+        ({ changed: _changed, total: _total, summary: _summary, ...change }) => change,
+      ),
     };
   });
 

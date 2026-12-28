@@ -8,22 +8,22 @@
     "system": "Windows_NT 10.0.19045",
     "node": "v24.22.3"
   },
-  "uploadSeconds": 4.04,
+  "uploadSeconds": 3.37,
   "importing": {
-    "total": 77.4,
-    "longest": 6.02
+    "total": 50.28,
+    "longest": 2.13
   },
-  "legsPerMinute": 73673,
+  "legsPerMinute": 111841,
   "recalculation": {
     "unchanged": {
-      "total": 23.72,
-      "longest": 0.65,
+      "total": 16.33,
+      "longest": 0.58,
       "written": 0,
       "runHash": "b0f4024fd2551495c0cb8e05c4eee063ec814ffdd5cd4a27537328454f98ec46"
     },
     "corrected": {
-      "total": 47.11,
-      "longest": 25.03,
+      "total": 44.94,
+      "longest": 21.03,
       "written": 100000,
       "runHash": "b48bec313644e862ff2b8fc346f7f6c983601e216cc397896ccd792ba45dba89"
     },
@@ -32,31 +32,43 @@
   "reportsMs": {
     "samples": 20,
     "emissions by customer, latest": {
-      "p50": 44,
-      "p95": 68
+      "p50": 46,
+      "p95": 61
     },
     "emissions by customer, before the correction": {
-      "p50": 40,
-      "p95": 73
+      "p50": 52,
+      "p95": 59
     },
     "emissions by month, latest": {
-      "p50": 12,
-      "p95": 14
+      "p50": 7,
+      "p95": 7
     },
     "emissions by lane, one month": {
-      "p50": 15,
-      "p95": 21
+      "p50": 12,
+      "p95": 15
+    },
+    "the largest shipments, latest": {
+      "p50": 913,
+      "p95": 991
+    },
+    "the largest shipments of one customer": {
+      "p50": 88,
+      "p95": 95
+    },
+    "the last 100 publications": {
+      "p50": 7,
+      "p95": 8
     },
     "changes made by the correction": {
-      "p50": 3764,
-      "p95": 4601
+      "p50": 2479,
+      "p95": 2702
     },
     "lineage of one shipment": {
-      "p50": 43,
-      "p95": 53
+      "p50": 28,
+      "p95": 32
     }
   },
-  "peakProcessMemoryMb": 308,
-  "databaseMb": 286,
+  "peakProcessMemoryMb": 313,
+  "databaseMb": 282,
   "errors": 0
 }
