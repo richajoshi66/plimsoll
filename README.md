@@ -6,7 +6,7 @@ An auditable freight emissions ledger: every reported number traces back to its 
 
 Shippers now ask forwarders for the emissions of each shipment, and many answers come from spreadsheets. The totals cannot be traced to their inputs, the factors carry no dates, and when a factor is updated, last year's report changes without anyone noticing. Plimsoll is being built so that a number can always answer two questions: why is it this, and what did it say in March?
 
-**Status: the calculation engine, the ledger and a first API are built.** Imports and the web app are not built yet, and nothing is deployed.
+**Status: the calculation engine, the ledger, the API and file imports are built.** The web app is not built yet, and nothing is deployed.
 
 ## What works now
 
@@ -25,6 +25,7 @@ Every line below is enforced by a test or check that runs in CI.
 - **Tenants kept apart by the database**, with forced row-level security tested as the application's own role ([ADR 6](docs/adr/0006-isolate-tenants-in-the-database.md)).
 - **An API with a contract** ([openapi.json](apps/api/openapi.json)): sign in, send shipments, and read totals, changes and lineage, now or as of an earlier moment. A test suite built from the contract tries every operation without a session and as another tenant ([ADR 8](docs/adr/0008-sessions-in-the-database.md)).
 - **Recalculation in the background.** It survives a crash of its worker, and its changes appear together or not at all ([ADR 9](docs/adr/0009-queue-jobs-in-postgresql.md)).
+- **CSV imports that can be repeated.** The file is read as a stream. A shipment with a faulty row is rejected as a whole and listed by line and column; the others are saved. Importing the file again changes nothing ([ADR 10](docs/adr/0010-stage-imports-in-the-database.md)).
 
 ## One leg, end to end
 

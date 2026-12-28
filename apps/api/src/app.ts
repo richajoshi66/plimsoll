@@ -70,13 +70,13 @@ export function createApp({ pool, log, maxImportBytes = MAX_IMPORT }: AppOptions
       ms: Math.round(performance.now() - start),
     });
   });
-  const limit = bodyLimit({
+  const limit: MiddlewareHandler<Env> = bodyLimit({
     maxSize: MAX_BODY,
     onError: (c: Context<Env>) => fail(c, 413, "too_large", "the request is larger than 1 MiB"),
   });
   // An import is read as a stream and counts its own bytes.
   const limitBody: MiddlewareHandler<Env> = (c, next) =>
-    c.req.path === "/v1/imports" ? next() : limit(c as Context, next);
+    c.req.path === "/v1/imports" ? next() : limit(c, next);
   api.use("*", limitBody);
   api.use("*", requireSession(pool));
   api.onError(onError(log));
