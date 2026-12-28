@@ -36,6 +36,8 @@ jobs:
         run: pnpm check:architecture
       - name: Tests (coverage floors are set in each vitest.config.ts)
         run: pnpm test
+      - name: Golden vectors agree with an independent calculation
+        run: python3 tools/check_vectors.py
       - name: Dependency audit
         run: pnpm audit --audit-level high
 

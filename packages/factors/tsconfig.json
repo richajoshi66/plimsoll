@@ -1,0 +1,10 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "allowImportingTsExtensions": true,
+    "erasableSyntaxOnly": true,
+    "types": ["node"],
+    "resolveJsonModule": true
+  },
+  "include": ["data/*.json", "src", "test", "vitest.config.ts"]
+}

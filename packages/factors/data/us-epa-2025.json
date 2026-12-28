@@ -1,0 +1,59 @@
+{
+  "id": "us-epa-2025",
+  "publisher": "US Environmental Protection Agency",
+  "title": "GHG Emission Factors Hub 2025, Table 8",
+  "version": "2025",
+  "published": "2025-01-15",
+  "sourceUrl": "https://www.epa.gov/system/files/other-files/2025-01/ghg-emission-factors-hub-2025.xlsx",
+  "sourceSha256": "43afb91d79b2ae765b3a447549d9e1021a144a407cec5eb804be9fcf69a668a7",
+  "licence": {
+    "name": "US public domain (17 U.S.C. 105)",
+    "url": "https://edg.epa.gov/epa_data_license.html"
+  },
+  "attribution": "Source: US Environmental Protection Agency, GHG Emission Factors Hub, January 2025.",
+  "validity": {
+    "from": "2025-01-01",
+    "to": null,
+    "basis": "convention",
+    "note": "EPA states no validity period. We use the edition's year until a newer edition."
+  },
+  "gwp": "IPCC AR5, 100 years",
+  "factors": [
+    {
+      "id": "us-epa-2025/table-8/road",
+      "mode": "road",
+      "category": "medium-and-heavy-duty-truck",
+      "stage": "ttw",
+      "value": "0.1874758",
+      "unit": "kgCO2e/short-ton-mile",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Table 8, cells D425:F425",
+      "gases": {
+        "co2Kg": "0.186",
+        "ch4G": "0.0016",
+        "n2oG": "0.0054"
+      }
+    },
+    {
+      "id": "us-epa-2025/table-8/rail",
+      "mode": "rail",
+      "category": "rail",
+      "stage": "ttw",
+      "value": "0.0211773",
+      "unit": "kgCO2e/short-ton-mile",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Table 8, cells D426:F426",
+      "gases": {
+        "co2Kg": "0.021",
+        "ch4G": "0.0016",
+        "n2oG": "0.0005"
+      }
+    }
+  ]
+}

@@ -1,0 +1,368 @@
+{
+  "note": "Expected values are calculated by tools/check_vectors.py, which shares no code with the engine.",
+  "vectors": [
+    {
+      "name": "uk-methodology-6.14",
+      "title": "The publisher's own example: 5 tonnes over 100 km is 500 tonne-km",
+      "source": "UK Government, 2026 GHG conversion factors methodology paper, paragraph 6.14 (Open Government Licence v3.0). It gives the activity only; the emissions are worked by us.",
+      "factors": "uk-ghg",
+      "element": {
+        "kind": "transport",
+        "id": "uk-6.14",
+        "mode": "road",
+        "category": "hgv-non-refrigerated-all-diesel/average-non-refrigerated-hgvs/average-laden",
+        "mass": {
+          "value": "5",
+          "unit": "tonne",
+          "quality": "primary"
+        },
+        "distance": {
+          "value": "100",
+          "unit": "km",
+          "basis": "actual",
+          "quality": "modelled"
+        },
+        "activityDate": "2026-03-01"
+      },
+      "expected": {
+        "tonneKm": "500.0000",
+        "distanceAdjustment": "1",
+        "ttwFactor": "uk-ghg-2026/27_304_3140_14_1",
+        "ttwCo2eKg": "51.780000",
+        "wttCo2eKg": "11.795000",
+        "wtwCo2eKg": "63.575000",
+        "inputHash": "44c8731856f219284f0da3f44be131062dce1b2c91ac8117335cb0af09160296"
+      }
+    },
+    {
+      "name": "road-planned",
+      "title": "Planned road distance, adjusted by 1.05",
+      "source": "Worked by us from the published factors.",
+      "factors": "uk-ghg",
+      "element": {
+        "kind": "transport",
+        "id": "road-planned",
+        "mode": "road",
+        "category": "hgv-non-refrigerated-all-diesel/articulated-over-33t/average-laden",
+        "mass": {
+          "value": "18.5",
+          "unit": "tonne",
+          "quality": "primary"
+        },
+        "distance": {
+          "value": "640",
+          "unit": "km",
+          "basis": "sfd",
+          "quality": "modelled"
+        },
+        "activityDate": "2026-03-01"
+      },
+      "expected": {
+        "tonneKm": "11840.0000",
+        "distanceAdjustment": "1.05",
+        "ttwFactor": "uk-ghg-2026/27_304_3132_14_1",
+        "ttwCo2eKg": "974.047200",
+        "wttCo2eKg": "223.651680",
+        "wtwCo2eKg": "1197.698880",
+        "inputHash": "ea46ff6e286821ca1564641c5b6b422bbb0f07234405f2d27cb16058c6cab2bd"
+      }
+    },
+    {
+      "name": "road-2025-edition",
+      "title": "The same leg a year earlier uses the 2025 edition",
+      "source": "Worked by us from the published factors.",
+      "factors": "uk-ghg",
+      "element": {
+        "kind": "transport",
+        "id": "road-planned",
+        "mode": "road",
+        "category": "hgv-non-refrigerated-all-diesel/articulated-over-33t/average-laden",
+        "mass": {
+          "value": "18.5",
+          "unit": "tonne",
+          "quality": "primary"
+        },
+        "distance": {
+          "value": "640",
+          "unit": "km",
+          "basis": "sfd",
+          "quality": "modelled"
+        },
+        "activityDate": "2025-03-01"
+      },
+      "expected": {
+        "tonneKm": "11840.0000",
+        "distanceAdjustment": "1.05",
+        "ttwFactor": "uk-ghg-2025/27_304_3132_14_1",
+        "ttwCo2eKg": "957.636960",
+        "wttCo2eKg": "223.651680",
+        "wtwCo2eKg": "1181.288640",
+        "inputHash": "13ad0ef1a42c0a0dd4121d4281243b3f180d87e076754a9925838f42aa708a9f"
+      }
+    },
+    {
+      "name": "year-end",
+      "title": "31 December 2025 still uses the 2025 edition",
+      "source": "Worked by us from the published factors.",
+      "factors": "uk-ghg",
+      "element": {
+        "kind": "transport",
+        "id": "year-end",
+        "mode": "road",
+        "category": "hgv-non-refrigerated-all-diesel/articulated-over-33t/average-laden",
+        "mass": {
+          "value": "1",
+          "unit": "tonne",
+          "quality": "primary"
+        },
+        "distance": {
+          "value": "1000",
+          "unit": "km",
+          "basis": "actual",
+          "quality": "modelled"
+        },
+        "activityDate": "2025-12-31"
+      },
+      "expected": {
+        "tonneKm": "1000.0000",
+        "distanceAdjustment": "1",
+        "ttwFactor": "uk-ghg-2025/27_304_3132_14_1",
+        "ttwCo2eKg": "77.030000",
+        "wttCo2eKg": "17.990000",
+        "wtwCo2eKg": "95.020000",
+        "inputHash": "b0f0c1a8f5480d92cfab5a0a2a5e3014f9b67bb41b4d872dbf49801752a6384b"
+      }
+    },
+    {
+      "name": "new-year",
+      "title": "1 January 2026 uses the 2026 edition",
+      "source": "Worked by us from the published factors.",
+      "factors": "uk-ghg",
+      "element": {
+        "kind": "transport",
+        "id": "new-year",
+        "mode": "road",
+        "category": "hgv-non-refrigerated-all-diesel/articulated-over-33t/average-laden",
+        "mass": {
+          "value": "1",
+          "unit": "tonne",
+          "quality": "primary"
+        },
+        "distance": {
+          "value": "1000",
+          "unit": "km",
+          "basis": "actual",
+          "quality": "modelled"
+        },
+        "activityDate": "2026-01-01"
+      },
+      "expected": {
+        "tonneKm": "1000.0000",
+        "distanceAdjustment": "1",
+        "ttwFactor": "uk-ghg-2026/27_304_3132_14_1",
+        "ttwCo2eKg": "78.350000",
+        "wttCo2eKg": "17.990000",
+        "wtwCo2eKg": "96.340000",
+        "inputHash": "e6e8da5e19c45a83e9d9ec5599b84c8784061bf2ec22f9dd1ebf9999839ccab4"
+      }
+    },
+    {
+      "name": "reefer",
+      "title": "Refrigerated lorry, mass in kilograms",
+      "source": "Worked by us from the published factors.",
+      "factors": "uk-ghg",
+      "element": {
+        "kind": "transport",
+        "id": "reefer",
+        "mode": "road",
+        "category": "hgv-refrigerated-all-diesel/articulated-over-33t/average-laden",
+        "mass": {
+          "value": "7250",
+          "unit": "kg",
+          "quality": "primary"
+        },
+        "distance": {
+          "value": "312.4",
+          "unit": "km",
+          "basis": "actual",
+          "quality": "modelled"
+        },
+        "activityDate": "2026-07-09"
+      },
+      "expected": {
+        "tonneKm": "2264.9000",
+        "distanceAdjustment": "1",
+        "ttwFactor": "uk-ghg-2026/27_306_3132_14_1",
+        "ttwCo2eKg": "205.222589",
+        "wttCo2eKg": "47.245814",
+        "wtwCo2eKg": "252.468403",
+        "inputHash": "684ee56516fee6c254ef0e73dc343ce4313c126024a98b871cff14304953a74f"
+      }
+    },
+    {
+      "name": "rail-planned",
+      "title": "Planned rail distance: no general adjustment exists, so none is applied",
+      "source": "Worked by us from the published factors.",
+      "factors": "uk-ghg",
+      "element": {
+        "kind": "transport",
+        "id": "rail-planned",
+        "mode": "rail",
+        "category": "rail/freight-train",
+        "mass": {
+          "value": "420",
+          "unit": "tonne",
+          "quality": "primary"
+        },
+        "distance": {
+          "value": "355",
+          "unit": "km",
+          "basis": "sfd",
+          "quality": "modelled"
+        },
+        "activityDate": "2026-05-20"
+      },
+      "expected": {
+        "tonneKm": "149100.0000",
+        "distanceAdjustment": "1",
+        "ttwFactor": "uk-ghg-2026/27_315_3151_14_1",
+        "ttwCo2eKg": "3851.253000",
+        "wttCo2eKg": "1030.281000",
+        "wtwCo2eKg": "4881.534000",
+        "inputHash": "893c7efca1a34e45565f60d22daf6a2f21fdb5c2eba340979a94efa651035dd5"
+      }
+    },
+    {
+      "name": "sea-planned",
+      "title": "Container ship over a planned distance, adjusted by 1.15",
+      "source": "Worked by us from the published factors.",
+      "factors": "uk-ghg",
+      "element": {
+        "kind": "transport",
+        "id": "sea-planned",
+        "mode": "sea",
+        "category": "cargo-ship/container-ship/8000-plus-teu",
+        "mass": {
+          "value": "12.4",
+          "unit": "tonne",
+          "quality": "primary"
+        },
+        "distance": {
+          "value": "19550",
+          "unit": "km",
+          "basis": "sfd",
+          "quality": "modelled"
+        },
+        "activityDate": "2026-02-11"
+      },
+      "expected": {
+        "tonneKm": "242420.0000",
+        "distanceAdjustment": "1.15",
+        "ttwFactor": "uk-ghg-2026/27_320_3229_14_1",
+        "ttwCo2eKg": "3529.392780",
+        "wttCo2eKg": "800.107210",
+        "wtwCo2eKg": "4329.499990",
+        "inputHash": "5a0fb6476ce89436a4c935f3d8eb073ffdc3a7fb7178aa1cc00114825be4d69a"
+      }
+    },
+    {
+      "name": "air-great-circle",
+      "title": "Long-haul air freight over the great circle: the factor already includes 8%",
+      "source": "Worked by us from the published factors.",
+      "factors": "uk-ghg",
+      "element": {
+        "kind": "transport",
+        "id": "air-gcd",
+        "mode": "air",
+        "category": "freight-flights/long-haul-to-from-uk/without-rf",
+        "mass": {
+          "value": "0.84",
+          "unit": "tonne",
+          "quality": "primary"
+        },
+        "distance": {
+          "value": "5540",
+          "unit": "km",
+          "basis": "gcd",
+          "quality": "modelled"
+        },
+        "activityDate": "2026-04-02"
+      },
+      "expected": {
+        "tonneKm": "4653.6000",
+        "distanceAdjustment": "1",
+        "ttwFactor": "uk-ghg-2026/27_317_3157_14_1",
+        "ttwCo2eKg": "2472.457680",
+        "wttCo2eKg": "628.980576",
+        "wtwCo2eKg": "3101.438256",
+        "inputHash": "cab95d50e618d4dce639e6fa1e62272f7e49fdd551d24ad80364a8d5e9faf710"
+      }
+    },
+    {
+      "name": "epa-truck",
+      "title": "US truck in short tons and miles, fuel burnt only",
+      "source": "Worked by us from the published factors.",
+      "factors": "us-epa",
+      "element": {
+        "kind": "transport",
+        "id": "epa-truck",
+        "mode": "road",
+        "category": "medium-and-heavy-duty-truck",
+        "mass": {
+          "value": "20",
+          "unit": "short_ton",
+          "quality": "primary"
+        },
+        "distance": {
+          "value": "500",
+          "unit": "mile",
+          "basis": "actual",
+          "quality": "modelled"
+        },
+        "activityDate": "2025-09-01"
+      },
+      "expected": {
+        "tonneKm": "14599.7232",
+        "distanceAdjustment": "1",
+        "ttwFactor": "us-epa-2025/table-8/road",
+        "ttwCo2eKg": "1874.758000",
+        "wttCo2eKg": null,
+        "wtwCo2eKg": null,
+        "inputHash": "b99668d1f26f20fbeaa3c90cb392e064226ddf15f4a91c367e1aada141367184"
+      }
+    },
+    {
+      "name": "epa-rail-metric",
+      "title": "A US rail factor applied to tonnes and kilometres",
+      "source": "Worked by us from the published factors.",
+      "factors": "us-epa",
+      "element": {
+        "kind": "transport",
+        "id": "epa-rail",
+        "mode": "rail",
+        "category": "rail",
+        "mass": {
+          "value": "95",
+          "unit": "tonne",
+          "quality": "primary"
+        },
+        "distance": {
+          "value": "1200",
+          "unit": "km",
+          "basis": "actual",
+          "quality": "modelled"
+        },
+        "activityDate": "2025-09-01"
+      },
+      "expected": {
+        "tonneKm": "114000.0000",
+        "distanceAdjustment": "1",
+        "ttwFactor": "us-epa-2025/table-8/rail",
+        "ttwCo2eKg": "1653.601352",
+        "wttCo2eKg": null,
+        "wtwCo2eKg": null,
+        "inputHash": "0f434588fee3f7e531c0a2fa8d33ca5ba5ab7eca2b26e16aafcc4dd82536f5e2"
+      }
+    }
+  ]
+}
