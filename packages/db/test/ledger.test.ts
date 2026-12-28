@@ -67,7 +67,12 @@ describe("migrations", () => {
     await createRoles(admin); // again: no effect
     await withFreshDatabase(admin, async (fresh) => {
       const runs = await Promise.all([migrate(fresh), migrate(fresh)]);
-      expect(runs.flat()).toEqual(["0001_ledger.sql", "0002_auth.sql", "0003_jobs.sql"]);
+      expect(runs.flat()).toEqual([
+        "0001_ledger.sql",
+        "0002_auth.sql",
+        "0003_jobs.sql",
+        "0004_imports.sql",
+      ]);
     });
   });
 

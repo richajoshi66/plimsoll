@@ -25,6 +25,7 @@ packages/db/               # PostgreSQL 18: schema, writing and reading the ledg
 ├── src/ledger.ts          # calculate first, publish last
 ├── src/jobs.ts            # the worker: steps, leases, retries
 ├── src/calc-runs.ts       # recalculation: calculated in chunks, published at once
+├── src/imports.ts        # staged rows to shipments, in batches
 ├── src/reports.ts         # totals, changes and lineage, pinned to a publication number
 └── scripts/dev-db.ts      # the project's own local cluster, in .data/pg
 apps/api/                  # Hono API; openapi.json is generated from src/schemas.ts and the routes
@@ -55,6 +56,7 @@ scripts/architecture.test.ts  # the canaries: one deliberately bad snippet per r
 | 16 | Every operation needs a session unless listed as public, and shows nothing of another tenant | `apps/api/test/isolation.test.ts` |
 | 17 | `openapi.json` matches the code | `apps/api/test/api.test.ts` |
 | 18 | Interrupted work continues from its last step, and a recalculation is visible as a whole or not at all | `packages/db/test/jobs.test.ts` |
+| 19 | A file imported again changes nothing, and a shipment with a faulty row is rejected as a whole | `apps/api/test/imports.test.ts`, `packages/db/test/imports.test.ts` |
 
 ## Practice
 

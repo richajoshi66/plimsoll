@@ -31,13 +31,15 @@ export interface Published {
   readonly seq: number | null;
   readonly written: number;
   readonly unchanged: number;
+  /** Legs of this run without a factor that fits. */
+  readonly refused: number;
   /** One hash over every result of the run, written or not; null when nothing had to run. */
   readonly runHash: string | null;
 }
 
 export interface PublishOptions {
   readonly family: string;
-  readonly reason: "shipment" | "recalculation";
+  readonly reason: "shipment" | "recalculation" | "import";
   readonly actor?: string | null;
 }
 
@@ -133,6 +135,7 @@ export async function calculateAndPublish(
   const summary = {
     written: entries.length,
     unchanged: work.length - entries.length,
+    refused: results.filter(({ item, resultHash }) => item.element && !resultHash).length,
     runHash: hash,
   };
   if (entries.length === 0) return { seq: null, ...summary };

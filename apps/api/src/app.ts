@@ -1,7 +1,7 @@
 /** The HTTP API. It holds no SQL: everything about the ledger is in @plimsoll/db. */
 import { createRoute, OpenAPIHono, z } from "@hono/zod-openapi";
 import { ping, type Pool } from "@plimsoll/db";
-import type { Context } from "hono";
+import type { Context, MiddlewareHandler } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { requestId } from "hono/request-id";
 import { secureHeaders } from "hono/secure-headers";
@@ -17,10 +17,12 @@ import {
   requireSession,
 } from "./http.ts";
 import { calcRunRoutes } from "./routes/calc-runs.ts";
+import { importRoutes } from "./routes/imports.ts";
 import { ledgerRoutes } from "./routes/ledger.ts";
 import { sessionRoutes } from "./routes/session.ts";
 
 const MAX_BODY = 1024 * 1024;
+const MAX_IMPORT = 200 * 1024 * 1024;
 
 const DOCUMENT = {
   openapi: "3.1.0",
@@ -34,7 +36,13 @@ const DOCUMENT = {
   security: [{ session: [] }],
 };
 
-export function createApp({ pool, log }: { pool: Pool; log: Log }): Api {
+export interface AppOptions {
+  readonly pool: Pool;
+  readonly log: Log;
+  readonly maxImportBytes?: number;
+}
+
+export function createApp({ pool, log, maxImportBytes = MAX_IMPORT }: AppOptions): Api {
   const api: Api = new OpenAPIHono<Env>({
     defaultHook: (result, c) => {
       if (result.success) return undefined;
@@ -62,13 +70,14 @@ export function createApp({ pool, log }: { pool: Pool; log: Log }): Api {
       ms: Math.round(performance.now() - start),
     });
   });
-  api.use(
-    "*",
-    bodyLimit({
-      maxSize: MAX_BODY,
-      onError: (c: Context<Env>) => fail(c, 413, "too_large", "the request is larger than 1 MiB"),
-    }),
-  );
+  const limit: MiddlewareHandler<Env> = bodyLimit({
+    maxSize: MAX_BODY,
+    onError: (c: Context<Env>) => fail(c, 413, "too_large", "the request is larger than 1 MiB"),
+  });
+  // An import is read as a stream and counts its own bytes.
+  const limitBody: MiddlewareHandler<Env> = (c, next) =>
+    c.req.path === "/v1/imports" ? next() : limit(c, next);
+  api.use("*", limitBody);
   api.use("*", requireSession(pool));
   api.onError(onError(log));
 
@@ -93,6 +102,7 @@ export function createApp({ pool, log }: { pool: Pool; log: Log }): Api {
   sessionRoutes(api, pool);
   ledgerRoutes(api, pool);
   calcRunRoutes(api, pool);
+  importRoutes(api, pool, maxImportBytes);
   api.doc31("/openapi.json", DOCUMENT);
   api.notFound((c: Context<Env>) => fail(c, 404, "not_found", "no such path"));
   return api;

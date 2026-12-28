@@ -2,12 +2,13 @@
  * Every operation in the OpenAPI document, tried by the wrong people. The list comes from the
  * document, so a new endpoint is covered, or fails here until it is.
  */
+import { createImport } from "@plimsoll/db";
 import { describe, expect, it } from "vitest";
 
 import { leg, shipment } from "../../../packages/db/test/support/db.ts";
 import { document } from "../src/app.ts";
 import { PUBLIC } from "../src/http.ts";
-import { api, newClient, read, send } from "./support.ts";
+import { api, newClient, pool, read, send } from "./support.ts";
 
 type Operation = { method: string; path: string; hasBody: boolean };
 const METHODS = ["get", "post", "put", "patch", "delete"] as const;
@@ -27,6 +28,7 @@ const QUERY: Record<string, string> = { "GET /v1/emissions/changes": "?from_seq=
 const BODY: Record<string, unknown> = {
   "POST /v1/session": { email: "nobody@example.invalid", password: "x" },
   "POST /v1/shipments": shipment({ legs: [leg("1", "1")] }),
+  "POST /v1/imports": "no,columns\n1,2\n",
   "POST /v1/calc-runs": { from: "2025-01-01", to: "2026-01-01" },
 };
 
@@ -64,7 +66,12 @@ describe("with another tenant's session", () => {
       const run = await read<{ id: string }>(
         await a.call("POST", "/v1/calc-runs", BODY["POST /v1/calc-runs"]),
       );
-      const own = path.startsWith("/v1/calc-runs") ? run.id : id;
+      const file = await createImport(pool, a.tenant, MARK);
+      const own = path.startsWith("/v1/calc-runs")
+        ? run.id
+        : path.startsWith("/v1/imports")
+          ? file
+          : id;
       if (path.includes("{")) {
         // The identifier must be a real one of A's, or the check below would prove nothing.
         expect((await a.call(method, path.replace(/\{\w+\}/g, own))).status).toBe(200);

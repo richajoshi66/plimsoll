@@ -1,6 +1,6 @@
 /** What requests and responses look like. The OpenAPI document is generated from these. */
 import { z } from "@hono/zod-openapi";
-import { CAUSES, GROUPINGS, ROLES, RUN_STATUSES } from "@plimsoll/db";
+import { CAUSES, GROUPINGS, IMPORT_STATUSES, ROLES, RUN_STATUSES } from "@plimsoll/db";
 import { DATA_QUALITY, TRANSPORT_MODES } from "@plimsoll/engine";
 
 /** No control characters or broken Unicode: PostgreSQL cannot store some of them. */
@@ -75,6 +75,10 @@ export const SavedShipment = z
     }),
     written: z.number().int(),
     unchanged: z.number().int(),
+    refused: z
+      .number()
+      .int()
+      .openapi({ description: "Calculated now, without a factor that fits" }),
     runHash: z.string().nullable(),
   })
   .openapi("SavedShipment");
@@ -237,6 +241,43 @@ export const CalcRun = z
     error: z.string().nullable(),
   })
   .openapi("CalcRun");
+
+export const ImportQuery = z.object({
+  file_name: name.default("upload.csv").openapi({ description: "Shown in the list of imports" }),
+});
+export const Import = z
+  .object({
+    id: z.uuid(),
+    fileName: z.string(),
+    status: z.enum(IMPORT_STATUSES),
+    sha256: z.string().nullable(),
+    ignoredColumns: z.array(z.string()),
+    rows: z.number().int(),
+    saved: z.number().int().openapi({ description: "Shipments created or corrected" }),
+    unchanged: z.number().int(),
+    rejected: z.number().int().openapi({ description: "Shipments with a faulty row" }),
+    refusedLegs: z.number().int().openapi({ description: "Saved, without a factor that fits" }),
+    errors: z.number().int(),
+    error: z.string().nullable(),
+  })
+  .openapi("Import");
+export const ImportErrorsQuery = z.object({
+  after: z.coerce.number().int().min(0).max(2_147_483_647).default(0),
+  limit: z.coerce.number().int().min(1).max(1000).default(100),
+});
+export const ImportErrors = z
+  .object({
+    errors: z.array(
+      z.object({
+        n: z.number().int(),
+        line: z.number().int().openapi({ description: "Where the row ends in the file" }),
+        column: z.string().nullable(),
+        message: z.string(),
+      }),
+    ),
+    next: z.number().int().nullable().openapi({ description: "Send as `after` for more" }),
+  })
+  .openapi("ImportErrors");
 
 export const FactorSets = z
   .object({

@@ -113,11 +113,15 @@
           "unchanged": {
             "type": "integer"
           },
+          "refused": {
+            "type": "integer",
+            "description": "Calculated now, without a factor that fits"
+          },
           "runHash": {
             "type": ["string", "null"]
           }
         },
-        "required": ["id", "revision", "seq", "written", "unchanged", "runHash"]
+        "required": ["id", "revision", "seq", "written", "unchanged", "refused", "runHash"]
       },
       "ShipmentInput": {
         "type": "object",
@@ -762,6 +766,101 @@
           "runHash",
           "error"
         ]
+      },
+      "Import": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "fileName": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["receiving", "queued", "running", "succeeded", "failed"]
+          },
+          "sha256": {
+            "type": ["string", "null"]
+          },
+          "ignoredColumns": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "rows": {
+            "type": "integer"
+          },
+          "saved": {
+            "type": "integer",
+            "description": "Shipments created or corrected"
+          },
+          "unchanged": {
+            "type": "integer"
+          },
+          "rejected": {
+            "type": "integer",
+            "description": "Shipments with a faulty row"
+          },
+          "refusedLegs": {
+            "type": "integer",
+            "description": "Saved, without a factor that fits"
+          },
+          "errors": {
+            "type": "integer"
+          },
+          "error": {
+            "type": ["string", "null"]
+          }
+        },
+        "required": [
+          "id",
+          "fileName",
+          "status",
+          "sha256",
+          "ignoredColumns",
+          "rows",
+          "saved",
+          "unchanged",
+          "rejected",
+          "refusedLegs",
+          "errors",
+          "error"
+        ]
+      },
+      "ImportErrors": {
+        "type": "object",
+        "properties": {
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "n": {
+                  "type": "integer"
+                },
+                "line": {
+                  "type": "integer",
+                  "description": "Where the row ends in the file"
+                },
+                "column": {
+                  "type": ["string", "null"]
+                },
+                "message": {
+                  "type": "string"
+                }
+              },
+              "required": ["n", "line", "column", "message"]
+            }
+          },
+          "next": {
+            "type": ["integer", "null"],
+            "description": "Send as `after` for more"
+          }
+        },
+        "required": ["errors", "next"]
       }
     },
     "parameters": {}
@@ -1218,6 +1317,184 @@
           },
           "404": {
             "description": "No such run",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/imports": {
+      "post": {
+        "summary": "Import shipments from a CSV file",
+        "description": "One row per leg, UTF-8, separated by commas, semicolons or tabs. Columns, in any order: shipment_ref, customer_ref, customer_name, origin, destination, leg_ref, mode, category, mass, mass_unit, mass_quality, distance, distance_unit, distance_basis, distance_quality, activity_date. Use the mode \"hub\" for a hub operation and leave its distance columns empty. The import runs in the background. A shipment with a faulty row is rejected as a whole and listed with its lines; the others are saved. Importing the same file again changes nothing.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "default": "upload.csv",
+              "description": "Shown in the list of imports"
+            },
+            "required": false,
+            "description": "Shown in the list of imports",
+            "name": "file_name",
+            "in": "query"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "text/csv": {
+              "schema": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Received",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  },
+                  "required": ["id"]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The file cannot be used",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The role may not write",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Not CSV",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/imports/{id}": {
+      "get": {
+        "summary": "Progress and outcome of an import",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The import",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Import"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such import",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/imports/{id}/errors": {
+      "get": {
+        "summary": "The rows that were rejected, and why",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": ["integer", "null"],
+              "minimum": 0,
+              "maximum": 2147483647,
+              "default": 0
+            },
+            "required": false,
+            "name": "after",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000,
+              "default": 100
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportErrors"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such import",
             "content": {
               "application/json": {
                 "schema": {
