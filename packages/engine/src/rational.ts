@@ -38,6 +38,10 @@ export class Rational {
     return this.num === other.num && this.den === other.den;
   }
 
+  isBelow(other: Rational): boolean {
+    return this.num * other.den < other.num * this.den;
+  }
+
   isPositive(): boolean {
     return this.num > 0n;
   }
