@@ -336,6 +336,7 @@ export const ImportQuery = z.object({
 export const Import = z
   .object({
     id: z.uuid(),
+    createdAt: z.string(),
     fileName: z.string(),
     status: z.enum(IMPORT_STATUSES),
     sha256: z.string().nullable(),
@@ -349,6 +350,16 @@ export const Import = z
     error: z.string().nullable(),
   })
   .openapi("Import");
+export const ImportsQuery = z.object({
+  before: z.uuid().optional().openapi({ description: "`next` from the previous page" }),
+  limit: z.coerce.number().int().min(1).max(100).default(20),
+});
+export const ImportList = z
+  .object({
+    imports: z.array(Import),
+    next: z.uuid().nullable().openapi({ description: "Send as `before` for more" }),
+  })
+  .openapi("ImportList");
 export const ImportErrorsQuery = z.object({
   after: z.coerce.number().int().min(0).max(2_147_483_647).default(0),
   limit: z.coerce.number().int().min(1).max(1000).default(100),

@@ -12,6 +12,7 @@ export function apiKeyRoutes(api: Api, pool: Pool): void {
     createRoute({
       method: "post",
       path: "/api-keys",
+      operationId: "createApiKey",
       summary: "Create an API key; the answer shows it once",
       middleware,
       request: { body: { ...json(schema.NewApiKey, "What it is for"), required: true } },
@@ -30,6 +31,7 @@ export function apiKeyRoutes(api: Api, pool: Pool): void {
     createRoute({
       method: "get",
       path: "/api-keys",
+      operationId: "listApiKeys",
       summary: "The API keys, revoked ones included",
       middleware,
       responses: {
@@ -47,6 +49,7 @@ export function apiKeyRoutes(api: Api, pool: Pool): void {
     createRoute({
       method: "delete",
       path: "/api-keys/{id}",
+      operationId: "revokeApiKey",
       summary: "Revoke an API key, at once and for good",
       middleware,
       request: { params: z.object({ id: z.uuid() }) },

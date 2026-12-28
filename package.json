@@ -9,6 +9,7 @@
   "scripts": {
     "dev": "node scripts/dev.ts",
     "lint": "eslint .",
+    "generate": "pnpm --filter @plimsoll/api openapi && pnpm --filter @plimsoll/sdk generate && pnpm format",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "typecheck": "pnpm -r typecheck && tsc --noEmit -p scripts/tsconfig.json",

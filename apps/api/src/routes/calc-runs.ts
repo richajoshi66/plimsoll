@@ -10,6 +10,7 @@ export function calcRunRoutes(api: Api, pool: Pool): void {
     createRoute({
       method: "post",
       path: "/calc-runs",
+      operationId: "startCalcRun",
       ...needs("calc-runs:write"),
       summary: "Recalculate a period with the factor sets in use now",
       description:
@@ -34,6 +35,7 @@ export function calcRunRoutes(api: Api, pool: Pool): void {
     createRoute({
       method: "get",
       path: "/calc-runs/{id}",
+      operationId: "getCalcRun",
       ...needs("ledger:read", "calc-runs:write"),
       summary: "Progress and outcome of a recalculation",
       request: { params: z.object({ id: z.uuid() }) },

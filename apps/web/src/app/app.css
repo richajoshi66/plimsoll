@@ -138,6 +138,14 @@
   margin: 0;
   font-size: var(--size-small);
 }
+.fact {
+  display: grid;
+  grid-column: 1 / -1;
+}
+summary {
+  padding: var(--s2) 0;
+  cursor: pointer;
+}
 .facts dt {
   color: var(--ink-soft);
 }

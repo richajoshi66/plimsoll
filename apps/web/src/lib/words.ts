@@ -22,6 +22,17 @@ const REASONS: Record<Publication["reason"], string> = {
 };
 export const reason = (code: Publication["reason"]): string => REASONS[code];
 
+const IMPORT_STATES: Record<Schemas["Import"]["status"], string> = {
+  receiving: "Arriving",
+  queued: "Waiting",
+  running: "Working on it",
+  succeeded: "Finished",
+  failed: "Stopped",
+};
+export const importState = (status: Schemas["Import"]["status"]): string => IMPORT_STATES[status];
+export const isOver = (status: Schemas["Import"]["status"]): boolean =>
+  status === "succeeded" || status === "failed";
+
 type Scope = Schemas["NewApiKey"]["scopes"][number];
 export const SCOPES: readonly (readonly [Scope, string])[] = [
   ["ledger:read", "Read shipments, totals and history"],

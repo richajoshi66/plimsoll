@@ -24,6 +24,7 @@ export function webhookRoutes(api: Api, pool: Pool, key: Buffer): void {
     createRoute({
       method: "post",
       path: "/webhooks",
+      operationId: "createWebhook",
       summary: "Send events to an address; the answer shows the signing secret once",
       description:
         "Messages follow the Standard Webhooks specification: the headers webhook-id, " +
@@ -52,6 +53,7 @@ export function webhookRoutes(api: Api, pool: Pool, key: Buffer): void {
     createRoute({
       method: "get",
       path: "/webhooks",
+      operationId: "listWebhooks",
       summary: "Where events are sent",
       middleware,
       responses: { 200: json(schema.WebhookList, "Newest first"), 403: forbidden },
@@ -66,6 +68,7 @@ export function webhookRoutes(api: Api, pool: Pool, key: Buffer): void {
     createRoute({
       method: "delete",
       path: "/webhooks/{id}",
+      operationId: "removeWebhook",
       summary: "Stop sending events to an address",
       middleware,
       request: { params },
@@ -85,6 +88,7 @@ export function webhookRoutes(api: Api, pool: Pool, key: Buffer): void {
     createRoute({
       method: "post",
       path: "/webhooks/{id}/test",
+      operationId: "testWebhook",
       summary: "Send a test event",
       middleware,
       request: { params },
@@ -105,6 +109,7 @@ export function webhookRoutes(api: Api, pool: Pool, key: Buffer): void {
     createRoute({
       method: "get",
       path: "/webhook-deliveries",
+      operationId: "listWebhookDeliveries",
       summary: "What was sent, with every attempt",
       middleware,
       request: { query: schema.DeliveriesQuery },
@@ -122,6 +127,7 @@ export function webhookRoutes(api: Api, pool: Pool, key: Buffer): void {
     createRoute({
       method: "post",
       path: "/webhook-deliveries/{id}/replay",
+      operationId: "replayWebhookDelivery",
       summary: "Send the same message again",
       middleware,
       request: { params },

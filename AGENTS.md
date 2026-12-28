@@ -36,9 +36,10 @@ apps/api/                  # Hono API; openapi.json is generated from src/schema
 ├── src/webhooks.ts        # signing, and sending to public addresses only
 ├── scripts/demo.ts        # the demonstration ledger: invented shipments, published factors
 └── test/isolation.test.ts # every operation in the document, tried by the wrong people
+packages/sdk/              # the client for programs, generated from openapi.json; ADR 16
 packages/ui/               # the design system: tokens.css, styles.css, a dozen components
 apps/web/                  # Next.js, on the public API only; ADR 12
-├── src/lib/api.ts         # the only way to data; api-types.ts is generated
+├── src/lib/api.ts         # the only way to data; its types come from packages/sdk
 ├── src/lib/format.ts      # numbers from text to text
 ├── src/features/          # the load line on the page, one leg written out, a total or its absence
 ├── scripts/stack.ts       # database, API and web app for the browser tests
@@ -67,7 +68,7 @@ scripts/architecture.test.ts  # the canaries: one deliberately bad snippet per r
 | 14 | Every table with tenant data has forced row-level security, and the tests run as the application's role | `packages/db/test/guards.test.ts` |
 | 15 | The API holds no SQL | ESLint `api-has-no-sql`, with canaries |
 | 16 | Every operation needs a session or key unless listed as public, and shows nothing of another tenant | `apps/api/test/isolation.test.ts` |
-| 17 | `openapi.json` matches the code | `apps/api/test/api.test.ts` |
+| 17 | `openapi.json` matches the code, and the SDK matches `openapi.json` | `apps/api/test/api.test.ts`, `packages/sdk/test/client.test.ts` |
 | 18 | Interrupted work continues from its last step, and a recalculation is visible as a whole or not at all | `packages/db/test/jobs.test.ts` |
 | 19 | A file imported again changes nothing, and a shipment with a faulty row is rejected as a whole | `apps/api/test/imports.test.ts`, `packages/db/test/imports.test.ts` |
 | 20 | Summaries equal the sum of the entries, at every publication and for every grouping | `packages/db/test/time-travel.test.ts` |
@@ -80,6 +81,7 @@ scripts/architecture.test.ts  # the canaries: one deliberately bad snippet per r
 | 27 | Requests and sign-in attempts are limited, also when they come at the same moment | `packages/db/test/api-access.test.ts`, `apps/api/test/access.test.ts` |
 | 28 | An event exists exactly when its change was committed, and is retried under the same id | `packages/db/test/webhooks.test.ts` |
 | 29 | Requests to addresses from customers reach the public internet only | `apps/api/test/webhooks.test.ts` |
+| 30 | The packed SDK works outside this repository, without dependencies | `pnpm --filter @plimsoll/sdk check:package` in `pr.yml` |
 
 ## Practice
 
@@ -91,7 +93,7 @@ scripts/architecture.test.ts  # the canaries: one deliberately bad snippet per r
 - Never edit `packages/factors/data` by hand. Change `tools/extract_factors.py` and run it; `--check` compares with the sources.
 - Cite the GLEC Framework section beside each rule of the method. Do not copy its tables or examples.
 - Database tests share one database per run. A check that creates tables, or locks whole ones as `TRUNCATE` does, goes in `withFreshDatabase`, or it interferes with other files.
-- After changing a route or schema: `pnpm --filter @plimsoll/api openapi && pnpm --filter @plimsoll/web api-types && pnpm format`.
+- After changing a route or schema: `pnpm generate`.
 - `ledger_at` needs a plain value as its argument. With a subquery it is not merged into the statement and reads the whole ledger.
 - Publish a performance figure only from a committed result of `pnpm --filter @plimsoll/api baseline`, with size and hardware.
 - When you add a rule that protects a number, break it on purpose once and see a test fail.

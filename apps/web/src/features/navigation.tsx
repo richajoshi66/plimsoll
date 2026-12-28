@@ -7,11 +7,12 @@ const PAGES = [
   ["/", "Ledger"],
   ["/shipments", "Shipments"],
   ["/changes", "Changes"],
+  ["/imports", "Imports"],
   ["/factors", "Factors"],
   ["/developers", "Developers"],
 ] as const;
 /** These show something that has no moment. */
-const TIMELESS = new Set<string>(["/factors", "/developers"]);
+const TIMELESS = new Set<string>(["/imports", "/factors", "/developers"]);
 
 /** Moving between pages keeps the moment that is being read. */
 export function Navigation({ isAdmin }: { readonly isAdmin: boolean }) {

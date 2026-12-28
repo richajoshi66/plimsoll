@@ -1,6 +1,3 @@
-import { readFile } from "node:fs/promises";
-
-import openapiTS, { astToString } from "openapi-typescript";
 import { describe, expect, it } from "vitest";
 
 import { address, publicationNumber, readSearch } from "../src/lib/address.ts";
@@ -109,14 +106,5 @@ describe("words", () => {
     expect([basis("gcd"), basis("new")]).toEqual(["Great-circle distance", "new"]);
     expect([reason("import"), assumption("new")]).toEqual(["File import", "new"]);
     expect(editionOf("uk-ghg-2026/27_304_3132_14_1")).toBe("uk-ghg-2026");
-  });
-});
-
-describe("the API's types", () => {
-  it("match the contract (pnpm --filter @plimsoll/web api-types)", async () => {
-    const contract = new URL("../../api/openapi.json", import.meta.url);
-    const committed = await readFile(new URL("../src/lib/api-types.ts", import.meta.url), "utf8");
-    // The program puts a notice above what the library returns.
-    expect(committed).toContain(astToString(await openapiTS(contract)));
   });
 });

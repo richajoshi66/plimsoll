@@ -4,7 +4,6 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "api-types": "openapi-typescript ../api/openapi.json -o src/lib/api-types.ts",
     "build": "node scripts/next.ts build",
     "dev": "node scripts/next.ts dev -p 0",
     "start": "node scripts/next.ts start -p 0",
@@ -13,6 +12,7 @@
     "e2e": "playwright test"
   },
   "dependencies": {
+    "@plimsoll/sdk": "workspace:*",
     "@plimsoll/ui": "workspace:*",
     "next": "^16.5.3",
     "react": "^19.3.1",
@@ -26,7 +26,6 @@
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
     "@vitest/coverage-v8": "^5.1.2",
-    "openapi-typescript": "^7.13.0",
     "vitest": "^5.1.2"
   }
 }

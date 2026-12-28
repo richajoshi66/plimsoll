@@ -25,6 +25,7 @@
   },
   "devDependencies": {
     "@plimsoll/factors": "workspace:*",
+    "@plimsoll/sdk": "workspace:*",
     "@types/node": "^26.6.12",
     "@vitest/coverage-v8": "^5.1.2",
     "vitest": "^5.1.2"
