@@ -6,7 +6,11 @@ An auditable freight emissions ledger: every reported number traces back to its 
 
 Shippers now ask forwarders for the emissions of each shipment, and many answers come from spreadsheets. The totals cannot be traced to their inputs, the factors carry no dates, and when a factor is updated, last year's report changes without anyone noticing. Plimsoll is being built so that a number can always answer two questions: why is it this, and what did it say in March?
 
-**Status: the calculation engine, the ledger, the API and file imports are built.** The web app is not built yet, and nothing is deployed.
+**Status: the calculation engine, the ledger, the API, file imports and the web app are built.** Files are imported through the API; there is no import page yet. Nothing is deployed.
+
+![The ledger as it stood on 9 April 2026: 120 of 360 legs had no factor, so there was no total](docs/images/time-travel.png)
+
+The shipments in the pictures are invented. The factors are the published ones. In April 2026 no edition covered 2026 yet, so the ledger said that it had no total. The red line moves through its history, and [the page for one shipment](docs/images/lineage.png) writes out the calculation with the source of each factor.
 
 ## What works now
 
@@ -26,6 +30,10 @@ Every line below is enforced by a test or check that runs in CI.
 - **An API with a contract** ([openapi.json](apps/api/openapi.json)): sign in, send shipments, and read totals, the shipments behind them, changes and lineage, now or as of an earlier moment. A test suite built from the contract tries every operation without a session and as another tenant ([ADR 8](docs/adr/0008-sessions-in-the-database.md)).
 - **Recalculation in the background.** It survives a crash of its worker, and its changes appear together or not at all ([ADR 9](docs/adr/0009-queue-jobs-in-postgresql.md)).
 - **CSV imports that can be repeated.** The file is read as a stream. A shipment with a faulty row is rejected as a whole and listed by line and column; the others are saved. Importing the file again changes nothing ([ADR 10](docs/adr/0010-stage-imports-in-the-database.md)).
+- **A web app in which every number leads to its source**: from the total to a customer, lane, mode or month, to the shipments behind it, to the written-out calculation with the publisher's row. Tests in a real browser follow that path and multiply the numbers again.
+- **Time travel with a hand on it.** Moving the line shows what was reported then, and a page explains what changed since, by cause. The moment is part of the address, so a link shows what its sender saw.
+- **Accessible.** axe finds no violations of WCAG 2.2 AA on any page, in light and dark. Automated checks find only part of all problems.
+- **The web app has no database access.** It uses the public API with the visitor's session ([ADR 12](docs/adr/0012-web-app-on-the-public-api.md)).
 - **Fast totals for any point in time**, from summary rows that a random-history test compares with the entries ([ADR 11](docs/adr/0011-summarise-as-differences.md)).
 
 Measured on a laptop with 100,000 legs: 74,000 and 112,000 legs imported and calculated per minute in two runs, and totals by customer in 61 ms (p95). [Hardware, targets and misses](docs/performance/README.md).
@@ -53,11 +61,13 @@ pnpm install
 pnpm test
 python tools/check_vectors.py
 
-pnpm --filter @plimsoll/api dev   # a local database with invented shipments and the published factors, and the API
+pnpm dev     # a local database with invented shipments, the API and the web app; prints an account
+pnpm e2e     # builds the web app and tests it in the installed Microsoft Edge
 ```
 
 ## Limitations
 
+- An overall intensity mixes planned and driven distances when the shipments do. The page says so; it does not separate them.
 - The ledger is append-only for the application. The owner of the database can still switch its triggers off, and the demonstration data does so to set its publication times back.
 - Sign-in attempts are not rate limited yet, so the API should not face the internet.
 - Publishing a correction of 100,000 legs locks the ledger for 21 to 25 seconds, and new shipments wait. [Performance](docs/performance/README.md) lists this and one other missed target.

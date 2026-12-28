@@ -14,7 +14,10 @@ The emission factors in packages/factors/data are the work of others and keep th
   Hub, January 2025, which EPA places in the public domain in the United States by default
   (17 U.S.C. 105). https://edg.epa.gov/epa_data_license.html
 
-Neither publisher endorses this project.
+The web app uses the typeface Barlow, copyright 2017 The Barlow Project Authors, under the SIL Open
+Font License 1.1. It is installed as a package and not included in this repository.
+
+Neither publisher of factors endorses this project.
 
 The calculation method cites the Global Logistics Emissions Council Framework v3.3, copyright Smart
 Freight Centre, 2026. None of its tables or worked examples are reproduced here.

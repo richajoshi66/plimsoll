@@ -192,8 +192,8 @@ describe("the ledger over HTTP", () => {
 
   it("pages through shipments and publications without repeating or losing any", async () => {
     const { call } = await newClient();
-    // Two shipments of the same size, so that the order needs its tie-break.
-    for (const [ref, tonnes] of Object.entries({ a: "3", b: "5", c: "5", d: "1", e: "0.000001" })) {
+    // Two shipments of the same size with a page break between them.
+    for (const [ref, tonnes] of Object.entries({ a: "3", b: "5", c: "5", d: "1", e: "9" })) {
       const body = shipment({ externalId: ref, legs: [leg("1", tonnes)] });
       expect((await call("POST", "/v1/shipments", body)).status).toBe(200);
     }
@@ -206,8 +206,8 @@ describe("the ledger over HTTP", () => {
       after = `&after=${encodeURIComponent(page.next)}`;
     }
     expect(seen.map((page) => page.length)).toEqual([2, 2, 1]);
-    expect(seen.flat().slice(0, 2).sort()).toEqual(["b", "c"]);
-    expect(seen.flat().slice(2)).toEqual(["a", "d", "e"]);
+    expect(seen.flat().slice(1, 3).sort()).toEqual(["b", "c"]);
+    expect([seen[0]?.[0], ...seen.flat().slice(3)]).toEqual(["e", "a", "d"]);
 
     type History = { publications: { seq: number }[]; next: number | null };
     const first = await read<History>(await call("GET", "/v1/publications?limit=3"));
