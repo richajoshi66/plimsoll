@@ -4,9 +4,11 @@ import {
   CAUSES,
   GROUPINGS,
   IMPORT_STATUSES,
+  KEY_STATUSES,
   PUBLICATION_REASONS,
   ROLES,
   RUN_STATUSES,
+  SCOPES,
 } from "@plimsoll/db";
 import { DATA_QUALITY, TRANSPORT_MODES } from "@plimsoll/engine";
 
@@ -385,3 +387,42 @@ export const ErrorBody = z
     }),
   })
   .openapi("Error");
+
+const scopes = z
+  .array(z.enum(SCOPES))
+  .min(1)
+  .openapi({
+    description:
+      "ledger:read reads everything about shipments and totals; shipments:write sends shipments " +
+      "and files; calc-runs:write recalculates a period",
+  });
+export const NewApiKey = z
+  .strictObject({
+    name,
+    scopes,
+    expiresInDays: z.number().int().min(1).max(3650).nullable().default(null),
+  })
+  .openapi("NewApiKey");
+export const CreatedApiKey = z
+  .object({
+    id: z.uuid(),
+    token: z.string().openapi({ description: "The key. It is shown here and never again" }),
+  })
+  .openapi("CreatedApiKey");
+export const ApiKeyList = z
+  .object({
+    apiKeys: z.array(
+      z.object({
+        id: z.uuid(),
+        name: z.string(),
+        prefix: z.string().openapi({ description: "How the key begins, to recognise it" }),
+        scopes,
+        createdAt: z.string(),
+        expiresAt: z.string().nullable(),
+        lastUsedAt: z.string().nullable().openapi({ description: "To the minute" }),
+        revokedAt: z.string().nullable(),
+        status: z.enum(KEY_STATUSES),
+      }),
+    ),
+  })
+  .openapi("ApiKeyList");

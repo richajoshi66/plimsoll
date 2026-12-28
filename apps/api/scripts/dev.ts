@@ -25,7 +25,7 @@ const owner = createPool(await urlFor("plimsoll_owner"), 1);
 await migrate(owner);
 if (isNew) {
   const account = {
-    email: "analyst@example.invalid",
+    email: "admin@example.invalid",
     password: process.env["PLIMSOLL_DEV_PASSWORD"] ?? randomBytes(9).toString("base64url"),
   };
   const app = createPool(await urlFor("plimsoll_app"));

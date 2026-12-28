@@ -20,7 +20,7 @@ const { app, owner, admin } = pools();
 /** Tables that hold no tenant's data. A new table must be isolated or be added here on purpose. */
 const SHARED = ["emission_factors", "factor_sets", "schema_migrations"];
 /** Tables the application reaches through functions only. */
-const CLOSED = ["jobs", "memberships", "sessions", "users"];
+const CLOSED = ["api_keys", "jobs", "memberships", "rate_limits", "sessions", "users"];
 
 describe("the roles", () => {
   it("under test are the ones that serve requests: no superuser, no bypass, no ownership", async () => {

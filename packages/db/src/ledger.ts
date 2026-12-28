@@ -37,10 +37,17 @@ export interface Published {
   readonly runHash: string | null;
 }
 
+/** Who asked for a change: a person, or a program with a key of its own. */
+export interface Actor {
+  readonly userId: string | null;
+  readonly keyId: string | null;
+}
+export const NOBODY: Actor = { userId: null, keyId: null };
+
 export interface PublishOptions {
   readonly family: string;
   readonly reason: "shipment" | "recalculation" | "import";
-  readonly actor?: string | null;
+  readonly actor?: Actor;
 }
 
 /** What the engine says about a leg, beside what the ledger says now. */
@@ -103,7 +110,7 @@ export async function insertPublication(
   tx: Tx,
   publication: {
     readonly reason: PublishOptions["reason"];
-    readonly actor: string | null;
+    readonly actor: Actor;
     readonly setIds: readonly string[];
     readonly runHash: string;
   },
@@ -112,9 +119,10 @@ export async function insertPublication(
   const { seq } = await one<{ seq: number }>(
     tx,
     `INSERT INTO publications
-            (tenant_id, reason, published_by, method_version, factor_set_ids, run_hash)
-     VALUES (app_tenant(), $1, $2, $3, $4, $5) RETURNING seq`,
-    [reason, actor, METHOD_VERSION, setIds, hash],
+            (tenant_id, reason, published_by, published_by_key, method_version, factor_set_ids,
+             run_hash)
+     VALUES (app_tenant(), $1, $2, $3, $4, $5, $6) RETURNING seq`,
+    [reason, actor.userId, actor.keyId, METHOD_VERSION, setIds, hash],
   );
   return seq;
 }
@@ -126,7 +134,7 @@ export async function insertPublication(
 export async function calculateAndPublish(
   tx: Tx,
   work: readonly Work[],
-  { family, reason, actor = null }: PublishOptions,
+  { family, reason, actor = NOBODY }: PublishOptions,
 ): Promise<Published> {
   const setIds = await currentFactorSets(tx, family);
   const results = evaluate(work, await readFactors(tx, setIds));

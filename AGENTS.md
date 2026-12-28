@@ -23,6 +23,7 @@ packages/db/               # PostgreSQL 18: schema, writing and reading the ledg
 ├── migrations/            # plain SQL, applied once each; never edit one that is on main
 ├── src/client.ts          # connections; withTenant wraps all tenant data access
 ├── src/ledger.ts          # calculate first, publish last
+├── src/api-keys.ts        # keys of programs; src/limits.ts: token buckets
 ├── src/jobs.ts            # the worker: steps, leases, retries
 ├── src/calc-runs.ts       # recalculation: calculated in chunks, published at once
 ├── src/imports.ts        # staged rows to shipments, in batches
@@ -30,6 +31,7 @@ packages/db/               # PostgreSQL 18: schema, writing and reading the ledg
 ├── src/browse.ts          # the shipments behind a total, and the history
 └── scripts/dev-db.ts      # the project's own local cluster, in .data/pg
 apps/api/                  # Hono API; openapi.json is generated from src/schemas.ts and the routes
+├── src/access.ts          # sessions, keys, scopes and limits
 ├── scripts/demo.ts        # the demonstration ledger: invented shipments, published factors
 └── test/isolation.test.ts # every operation in the document, tried by the wrong people
 packages/ui/               # the design system: tokens.css, styles.css, a dozen components
@@ -62,7 +64,7 @@ scripts/architecture.test.ts  # the canaries: one deliberately bad snippet per r
 | 13 | The ledger is append-only, a closed publication takes no entries, and a leg's history cannot branch | `packages/db/test/guards.test.ts` |
 | 14 | Every table with tenant data has forced row-level security, and the tests run as the application's role | `packages/db/test/guards.test.ts` |
 | 15 | The API holds no SQL | ESLint `api-has-no-sql`, with canaries |
-| 16 | Every operation needs a session unless listed as public, and shows nothing of another tenant | `apps/api/test/isolation.test.ts` |
+| 16 | Every operation needs a session or key unless listed as public, and shows nothing of another tenant | `apps/api/test/isolation.test.ts` |
 | 17 | `openapi.json` matches the code | `apps/api/test/api.test.ts` |
 | 18 | Interrupted work continues from its last step, and a recalculation is visible as a whole or not at all | `packages/db/test/jobs.test.ts` |
 | 19 | A file imported again changes nothing, and a shipment with a faulty row is rejected as a whole | `apps/api/test/imports.test.ts`, `packages/db/test/imports.test.ts` |
@@ -72,6 +74,8 @@ scripts/architecture.test.ts  # the canaries: one deliberately bad snippet per r
 | 23 | A missing total is said and explained, never drawn or shown as a number | `packages/ui/test/load-line-shape.test.ts`, `apps/web/e2e/ledger.spec.ts` |
 | 24 | The moment being read is in the address and stays there while drilling down | `apps/web/e2e/ledger.spec.ts` |
 | 25 | Every page passes axe in light and dark and does not scroll sideways on a phone | `apps/web/e2e/quality.spec.ts` |
+| 26 | An API key opens exactly the operations that name its scope in the document, and never key management | `apps/api/test/isolation.test.ts` |
+| 27 | Requests and sign-in attempts are limited, also when they come at the same moment | `packages/db/test/api-access.test.ts`, `apps/api/test/access.test.ts` |
 
 ## Practice
 

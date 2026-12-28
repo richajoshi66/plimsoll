@@ -27,6 +27,6 @@ Option 3.
 ## Consequences
 
 - One indexed lookup per request.
-- **Sign-in attempts are not limited yet.** That comes with rate limits in milestone 5, and the API should not be exposed to the internet before then.
+- Sign-in attempts were not limited at first. [ADR 14](0014-api-keys-and-rate-limits.md) adds that.
 - Accounts are created by a script that runs as the owner. There is no sign-up, password reset or second factor.
 - A user who belongs to several tenants is signed in to the first. Choosing one is not built.

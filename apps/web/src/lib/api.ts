@@ -70,5 +70,30 @@ export async function get<P extends GetPath>(
   return (await response.json()) as Answer<P>;
 }
 
+export type Sent<Body> =
+  { readonly ok: true; readonly body: Body } | { readonly ok: false; readonly message: string };
+
+/** For server actions. A refusal comes back in the API's own words, to show beside the form. */
+export async function send<Body = null>(
+  method: "POST" | "DELETE",
+  path: string,
+  body?: unknown,
+): Promise<Sent<Body>> {
+  const token = (await cookies()).get(COOKIE)?.value;
+  if (!token) redirect("/sign-in");
+  const response = await fetch(apiUrl(path), {
+    method,
+    headers: { cookie: `${COOKIE}=${token}`, "content-type": "application/json" },
+    ...(body !== undefined && { body: JSON.stringify(body) }),
+    cache: "no-store",
+  });
+  if (response.status === 401) redirect("/sign-in");
+  const answer = response.status === 204 ? null : ((await response.json()) as unknown);
+  if (response.ok) return { ok: true, body: answer as Body };
+  const { error } = answer as Schemas["Error"];
+  const issue = error.issues?.[0];
+  return { ok: false, message: issue ? `${issue.path}: ${issue.message}` : error.message };
+}
+
 /** Once per page, however many parts of it ask. */
 export const session = cache(() => get("/v1/session"));

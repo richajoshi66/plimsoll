@@ -9,6 +9,7 @@ import {
   stageRows,
 } from "@plimsoll/db";
 
+import { needs } from "../access.ts";
 import { type Api, error, fail, json, requireRole } from "../http.ts";
 import { COLUMNS, ImportFileError, readCsv } from "../imports/csv.ts";
 import * as schema from "../schemas.ts";
@@ -18,6 +19,7 @@ export function importRoutes(api: Api, pool: Pool, maxBytes: number): void {
     createRoute({
       method: "post",
       path: "/imports",
+      ...needs("shipments:write"),
       summary: "Import shipments from a CSV file",
       description:
         "One row per leg, UTF-8, separated by commas, semicolons or tabs. Columns, in any order: " +
@@ -41,8 +43,8 @@ export function importRoutes(api: Api, pool: Pool, maxBytes: number): void {
       if (!/^text\/csv\b/i.test(c.req.header("content-type") ?? "")) {
         return fail(c, 415, "unsupported_media_type", "send the file as text/csv") as never;
       }
-      const { tenantId, userId } = c.get("session");
-      const id = await createImport(pool, tenantId, c.req.valid("query").file_name, userId);
+      const tenantId = c.get("tenantId");
+      const id = await createImport(pool, tenantId, c.req.valid("query").file_name, c.get("actor"));
       try {
         const body = c.req.raw.body ?? new Blob([]).stream();
         const file = await readCsv(body, maxBytes, (rows) => stageRows(pool, tenantId, id, rows));
@@ -63,12 +65,13 @@ export function importRoutes(api: Api, pool: Pool, maxBytes: number): void {
     createRoute({
       method: "get",
       path: "/imports/{id}",
+      ...needs("ledger:read", "shipments:write"),
       summary: "Progress and outcome of an import",
       request: { params },
       responses: { 200: json(schema.Import, "The import"), 404: error("No such import") },
     }),
     async (c) => {
-      const found = await readImport(pool, c.get("session").tenantId, c.req.valid("param").id);
+      const found = await readImport(pool, c.get("tenantId"), c.req.valid("param").id);
       if (!found) return fail(c, 404, "not_found", "no such import") as never;
       return c.json(found as z.infer<typeof schema.Import>, 200);
     },
@@ -78,12 +81,13 @@ export function importRoutes(api: Api, pool: Pool, maxBytes: number): void {
     createRoute({
       method: "get",
       path: "/imports/{id}/errors",
+      ...needs("ledger:read", "shipments:write"),
       summary: "The rows that were rejected, and why",
       request: { params, query: schema.ImportErrorsQuery },
       responses: { 200: json(schema.ImportErrors, "Errors"), 404: error("No such import") },
     }),
     async (c) => {
-      const { tenantId } = c.get("session");
+      const tenantId = c.get("tenantId");
       const { id } = c.req.valid("param");
       const { after, limit } = c.req.valid("query");
       if (!(await readImport(pool, tenantId, id))) {

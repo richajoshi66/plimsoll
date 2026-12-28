@@ -144,6 +144,15 @@
 .facts dd {
   margin: 0;
 }
+.form-grid {
+  display: grid;
+  gap: var(--s4) var(--s6);
+}
+@media (min-width: 52rem) {
+  .form-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
 .plain-list {
   margin: 0;
   padding-left: 1.2em;

@@ -7,7 +7,15 @@ import { runHashOf } from "@plimsoll/engine";
 import { one, type Pool, type Tx, withTenant } from "./client.ts";
 import { currentFactorSets, readFactors } from "./factors.ts";
 import type { JobHandler } from "./jobs.ts";
-import { ENTRY_COLUMNS, evaluate, insertPublication, tenantFamily, type Work } from "./ledger.ts";
+import {
+  type Actor,
+  ENTRY_COLUMNS,
+  evaluate,
+  insertPublication,
+  NOBODY,
+  tenantFamily,
+  type Work,
+} from "./ledger.ts";
 
 export const RUN_STATUSES = ["queued", "running", "succeeded", "failed"] as const;
 
@@ -37,15 +45,16 @@ export const startCalcRun = (
   pool: Pool,
   tenantId: string,
   { from, to }: Period,
-  actor: string | null = null,
+  actor: Actor = NOBODY,
 ): Promise<string> =>
   withTenant(pool, tenantId, async (tx) => {
     const setIds = await currentFactorSets(tx, await tenantFamily(tx));
     const { id } = await one<{ id: string }>(
       tx,
-      `INSERT INTO calc_runs (tenant_id, period_from, period_to, factor_set_ids, requested_by)
-       VALUES (app_tenant(), $1, $2, $3, $4) RETURNING id`,
-      [from, to, setIds, actor],
+      `INSERT INTO calc_runs (tenant_id, period_from, period_to, factor_set_ids, requested_by,
+                              requested_by_key)
+       VALUES (app_tenant(), $1, $2, $3, $4, $5) RETURNING id`,
+      [from, to, setIds, actor.userId, actor.keyId],
     );
     await tx.query("SELECT enqueue_job('calc_run', $1)", [id]);
     return id;
@@ -68,6 +77,7 @@ interface RunRow {
   period_to: string;
   factor_set_ids: string[];
   requested_by: string | null;
+  requested_by_key: string | null;
   status: string;
   pass: number;
   last_leg_id: string | null;
@@ -167,7 +177,7 @@ async function publishRun(tx: Tx, id: string, run: RunRow): Promise<"more" | "do
   if (changed > 0) {
     seq = await insertPublication(tx, {
       reason: "recalculation",
-      actor: run.requested_by,
+      actor: { userId: run.requested_by, keyId: run.requested_by_key },
       setIds: run.factor_set_ids,
       runHash,
     });

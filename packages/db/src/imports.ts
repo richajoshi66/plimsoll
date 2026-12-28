@@ -4,7 +4,7 @@
  */
 import { one, type Pool, type Tx, withTenant } from "./client.ts";
 import type { JobHandler } from "./jobs.ts";
-import { retryOnRace } from "./ledger.ts";
+import { type Actor, NOBODY, retryOnRace } from "./ledger.ts";
 import { saveShipments, type ShipmentInput } from "./shipments.ts";
 
 export const IMPORT_STATUSES = ["receiving", "queued", "running", "succeeded", "failed"] as const;
@@ -42,14 +42,14 @@ export const createImport = (
   pool: Pool,
   tenantId: string,
   fileName: string,
-  actor: string | null = null,
+  actor: Actor = NOBODY,
 ): Promise<string> =>
   withTenant(pool, tenantId, async (tx) => {
     const { id } = await one<{ id: string }>(
       tx,
-      `INSERT INTO imports (tenant_id, file_name, requested_by)
-       VALUES (app_tenant(), $1, $2) RETURNING id`,
-      [fileName, actor],
+      `INSERT INTO imports (tenant_id, file_name, requested_by, requested_by_key)
+       VALUES (app_tenant(), $1, $2, $3) RETURNING id`,
+      [fileName, actor.userId, actor.keyId],
     );
     return id;
   });
@@ -157,9 +157,13 @@ async function importBatch(
     last_ref: string | null;
     errors: number;
     requested_by: string | null;
-  }>(tx, "SELECT status, last_ref, errors, requested_by FROM imports WHERE id = $1 FOR UPDATE", [
-    id,
-  ]);
+    requested_by_key: string | null;
+  }>(
+    tx,
+    `SELECT status, last_ref, errors, requested_by, requested_by_key
+       FROM imports WHERE id = $1 FOR UPDATE`,
+    [id],
+  );
   if (state.status === "succeeded" || state.status === "failed") return "done";
 
   const { rows: groups } = await tx.query<{ ref: string; rows: StagedRow[] }>(
@@ -182,7 +186,7 @@ async function importBatch(
     shipments.length > 0
       ? await saveShipments(tx, tenantId, shipments, {
           reason: "import",
-          actor: state.requested_by,
+          actor: { userId: state.requested_by, keyId: state.requested_by_key },
         })
       : null;
   await tx.query(

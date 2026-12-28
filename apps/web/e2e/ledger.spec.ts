@@ -1,10 +1,8 @@
-import { expect, signIn, stack, test } from "./support.ts";
+import { expect, signIn, test } from "./support.ts";
 
 test.beforeEach(async ({ page }) => {
   await signIn(page);
 });
-
-const total = "Emissions of all shipments, fuel production included";
 
 test("a total leads down to the published factor behind it", async ({ page }) => {
   await page.getByRole("link", { name: "Lane" }).click();
@@ -124,28 +122,4 @@ test("an address of something else shows nothing", async ({ page, problems }) =>
   // The browser itself reports a page that answers 404; nothing else may be wrong.
   expect(problems.every((problem) => problem.includes("404"))).toBe(true);
   problems.length = 0;
-});
-
-test("signing out ends the session on the server", async ({ page, context }) => {
-  const [cookie] = (await context.cookies()).filter(({ name }) => name === "__Host-plimsoll");
-  expect(cookie).toMatchObject({ httpOnly: true, secure: true, sameSite: "Lax", path: "/" });
-  await expect(page.getByText(total)).toBeVisible();
-  await page.getByRole("button", { name: "Sign out" }).click();
-  await expect(page).toHaveURL(/sign-in$/);
-  // Even the old cookie opens nothing.
-  await context.addCookies([cookie!]);
-  await page.goto("/");
-  await expect(page).toHaveURL(/sign-in$/);
-});
-
-test("a wrong password is refused without saying what was wrong", async ({ browser }) => {
-  const context = await browser.newContext({ baseURL: stack().url });
-  const page = await context.newPage();
-  await page.goto("/shipments");
-  await expect(page).toHaveURL(/sign-in$/);
-  await page.getByLabel("Email").fill(stack().email);
-  await page.getByLabel("Password").fill("wrong");
-  await page.getByRole("button", { name: "Sign in" }).click();
-  await expect(page.getByText("do not match an account")).toBeVisible();
-  await context.close();
 });

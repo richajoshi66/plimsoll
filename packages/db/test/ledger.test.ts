@@ -1,3 +1,5 @@
+import { readdir } from "node:fs/promises";
+
 import { FACTOR_SETS } from "@plimsoll/factors";
 import { describe, expect, it } from "vitest";
 
@@ -67,14 +69,9 @@ describe("migrations", () => {
     await createRoles(admin); // again: no effect
     await withFreshDatabase(admin, async (fresh) => {
       const runs = await Promise.all([migrate(fresh), migrate(fresh)]);
-      expect(runs.flat()).toEqual([
-        "0001_ledger.sql",
-        "0002_auth.sql",
-        "0003_jobs.sql",
-        "0004_imports.sql",
-        "0005_rollups.sql",
-        "0006_statistics.sql",
-      ]);
+      const files = await readdir(new URL("../migrations/", import.meta.url));
+      expect(files.length).toBeGreaterThan(6);
+      expect(runs.flat()).toEqual(files.sort());
     });
   });
 

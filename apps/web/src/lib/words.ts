@@ -22,6 +22,13 @@ const REASONS: Record<Publication["reason"], string> = {
 };
 export const reason = (code: Publication["reason"]): string => REASONS[code];
 
+type Scope = Schemas["NewApiKey"]["scopes"][number];
+export const SCOPES: readonly (readonly [Scope, string])[] = [
+  ["ledger:read", "Read shipments, totals and history"],
+  ["shipments:write", "Send shipments and files"],
+  ["calc-runs:write", "Recalculate a period"],
+];
+
 const MODES: Record<string, string> = {
   road: "Road",
   rail: "Rail",

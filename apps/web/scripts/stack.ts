@@ -64,7 +64,7 @@ const stop = async (): Promise<void> => {
 
 try {
   const account = {
-    email: "analyst@example.invalid",
+    email: "admin@example.invalid",
     password: randomBytes(12).toString("base64url"),
   };
   const [owner, app] = [
@@ -81,6 +81,13 @@ try {
     { DATABASE_URL: urlFor("plimsoll_app") },
     /"port":(\d+)/,
   );
+  // One session for all tests. Signing in for each of them would run into the limit, as it should.
+  const signedIn = await fetch(`http://127.0.0.1:${api}/v1/session`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(account),
+  });
+  const session = /=([^;]+)/.exec(signedIn.headers.get("set-cookie") ?? "")?.[1];
   // Straight to the program and not through scripts/next.ts, so that stopping it stops it.
   const web = await start(
     [path("../node_modules/next/dist/bin/next"), "start", "-p", "0", "-H", "localhost"],
@@ -88,7 +95,14 @@ try {
     { PLIMSOLL_API_URL: `http://127.0.0.1:${api}`, NEXT_TELEMETRY_DISABLED: "1" },
     /localhost:(\d+)/,
   );
-  console.log(JSON.stringify({ url: `http://localhost:${web}`, ...account }));
+  console.log(
+    JSON.stringify({
+      url: `http://localhost:${web}`,
+      api: `http://127.0.0.1:${api}`,
+      ...account,
+      session,
+    }),
+  );
   process.stdin.resume();
   await new Promise((resolve) => process.stdin.once("close", resolve));
 } finally {

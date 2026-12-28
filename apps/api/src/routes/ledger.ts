@@ -11,6 +11,7 @@ import {
   seqAt,
 } from "@plimsoll/db";
 
+import { needs } from "../access.ts";
 import { type Api, error, fail, json, requireRole } from "../http.ts";
 import * as schema from "../schemas.ts";
 
@@ -26,6 +27,7 @@ export function ledgerRoutes(api: Api, pool: Pool): void {
     createRoute({
       method: "post",
       path: "/shipments",
+      ...needs("shipments:write"),
       summary: "Create or correct a shipment, and calculate it",
       description:
         "Send the whole shipment. The same content again changes nothing, so a retry is safe. " +
@@ -39,8 +41,8 @@ export function ledgerRoutes(api: Api, pool: Pool): void {
       },
     }),
     async (c) => {
-      const { tenantId, userId } = c.get("session");
-      return c.json(await saveShipment(pool, tenantId, c.req.valid("json"), userId), 200);
+      const tenantId = c.get("tenantId");
+      return c.json(await saveShipment(pool, tenantId, c.req.valid("json"), c.get("actor")), 200);
     },
   );
 
@@ -48,6 +50,7 @@ export function ledgerRoutes(api: Api, pool: Pool): void {
     createRoute({
       method: "get",
       path: "/shipments",
+      ...needs("ledger:read"),
       summary: "The shipments behind a total, largest first",
       description:
         "With a filter on mode or date, a shipment shows only the legs that match, so the rows " +
@@ -59,7 +62,7 @@ export function ledgerRoutes(api: Api, pool: Pool): void {
       },
     }),
     async (c) => {
-      const { tenantId } = c.get("session");
+      const tenantId = c.get("tenantId");
       const { seq, as_of, limit, ...filters } = c.req.valid("query");
       const at = await resolve(tenantId, seq, as_of);
       const given = Object.fromEntries(
@@ -75,12 +78,13 @@ export function ledgerRoutes(api: Api, pool: Pool): void {
     createRoute({
       method: "get",
       path: "/publications",
+      ...needs("ledger:read"),
       summary: "The ledger's history, newest first",
       request: { query: schema.PublicationsQuery },
       responses: { 200: json(schema.PublicationList, "One page") },
     }),
     async (c) => {
-      const { tenantId } = c.get("session");
+      const tenantId = c.get("tenantId");
       const { before, limit } = c.req.valid("query");
       const publications = await listPublications(pool, tenantId, {
         limit,
@@ -95,6 +99,7 @@ export function ledgerRoutes(api: Api, pool: Pool): void {
     createRoute({
       method: "get",
       path: "/shipments/{id}/lineage",
+      ...needs("ledger:read"),
       summary: "Everything behind a shipment's numbers",
       request: { params: z.object({ id: z.uuid() }), query: schema.LineageQuery },
       responses: {
@@ -103,7 +108,7 @@ export function ledgerRoutes(api: Api, pool: Pool): void {
       },
     }),
     async (c) => {
-      const { tenantId } = c.get("session");
+      const tenantId = c.get("tenantId");
       const { seq, as_of } = c.req.valid("query");
       const at = await resolve(tenantId, seq, as_of);
       const found = await lineage(pool, tenantId, c.req.valid("param").id, at);
@@ -116,6 +121,7 @@ export function ledgerRoutes(api: Api, pool: Pool): void {
     createRoute({
       method: "get",
       path: "/emissions",
+      ...needs("ledger:read"),
       summary: "Totals, now or at an earlier point",
       request: { query: schema.EmissionsQuery },
       responses: {
@@ -124,7 +130,7 @@ export function ledgerRoutes(api: Api, pool: Pool): void {
       },
     }),
     async (c) => {
-      const { tenantId } = c.get("session");
+      const tenantId = c.get("tenantId");
       const { seq, as_of, group_by: groupBy, from, to } = c.req.valid("query");
       const at = await resolve(tenantId, seq, as_of);
       const report = await emissions(pool, tenantId, {
@@ -141,6 +147,7 @@ export function ledgerRoutes(api: Api, pool: Pool): void {
     createRoute({
       method: "get",
       path: "/emissions/changes",
+      ...needs("ledger:read"),
       summary: "What changed between two reports, and why",
       request: { query: schema.ChangesQuery },
       responses: {
@@ -149,7 +156,7 @@ export function ledgerRoutes(api: Api, pool: Pool): void {
       },
     }),
     async (c) => {
-      const { tenantId } = c.get("session");
+      const tenantId = c.get("tenantId");
       const q = c.req.valid("query");
       const from = await resolve(tenantId, q.from_seq, q.from_as_of);
       const to = await resolve(tenantId, q.to_seq, q.to_as_of);
@@ -162,6 +169,7 @@ export function ledgerRoutes(api: Api, pool: Pool): void {
     createRoute({
       method: "get",
       path: "/factor-sets",
+      ...needs("ledger:read"),
       summary: "The emission factor sets, with their sources and licences",
       responses: { 200: json(schema.FactorSets, "All sets, replaced ones included") },
     }),

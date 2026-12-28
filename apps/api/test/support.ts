@@ -16,21 +16,39 @@ export interface Client {
   readonly tenant: string;
   readonly family: string;
   readonly email: string;
+  readonly userId: string;
   readonly cookie: string;
-  readonly call: (method: string, path: string, body?: unknown) => Promise<Response>;
+  readonly call: (
+    method: string,
+    path: string,
+    body?: unknown,
+    headers?: Record<string, string>,
+  ) => Promise<Response>;
 }
 
 export const send = (
   method: string,
   path: string,
-  { body, cookie }: { body?: unknown; cookie?: string } = {},
+  {
+    body,
+    cookie,
+    token,
+    headers,
+  }: {
+    body?: unknown;
+    cookie?: string;
+    token?: string;
+    headers?: Record<string, string>;
+  } = {},
 ): Promise<Response> =>
   Promise.resolve(
     api.request(path, {
       method,
       headers: {
         ...(cookie && { cookie }),
+        ...(token && { authorization: `Bearer ${token}` }),
         ...(body !== undefined && { "content-type": "application/json" }),
+        ...headers,
       },
       ...(body !== undefined && { body: JSON.stringify(body) }),
     }),
@@ -42,11 +60,12 @@ export async function newClient(role: Role = "analyst"): Promise<Client> {
   const { tenant, family } = await newTenant(owner);
   people += 1;
   const email = `api-${process.pid}-${Date.now()}-${people}@example.invalid`;
-  await createUser(owner, { email, password: PASSWORD, tenantId: tenant, role });
+  const userId = await createUser(owner, { email, password: PASSWORD, tenantId: tenant, role });
   const response = await send("POST", "/v1/session", { body: { email, password: PASSWORD } });
   const cookie = response.headers.get("set-cookie")?.split(";")[0] ?? "";
-  const call: Client["call"] = (method, path, body) => send(method, path, { body, cookie });
-  return { tenant, family, email, cookie, call };
+  const call: Client["call"] = (method, path, body, headers) =>
+    send(method, path, { body, cookie, ...(headers && { headers }) });
+  return { tenant, family, email, userId, cookie, call };
 }
 
 export const read = async <T = Record<string, unknown>>(response: Response): Promise<T> =>

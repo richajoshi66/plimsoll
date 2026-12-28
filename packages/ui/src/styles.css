@@ -122,6 +122,31 @@ a {
   font: inherit;
 }
 
+.choices {
+  display: grid;
+  gap: var(--s1);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.choices legend {
+  padding: 0;
+  font-weight: 600;
+}
+.choices label {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  min-height: 2rem;
+}
+.choices input {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+  accent-color: var(--sea);
+}
+
 /* ---- Notice */
 .notice {
   padding: var(--s3) var(--s4);
