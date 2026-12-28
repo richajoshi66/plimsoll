@@ -41,7 +41,7 @@ resource "vercel_project" "web" {
 resource "vercel_project_environment_variable" "database_url" {
   project_id       = vercel_project.api.id
   key              = "DATABASE_URL"
-  target           = ["production"]
+  target           = ["production", "preview"]
   sensitive        = true
   value_wo_version = var.secrets_version
   # Through Neon's pooler, because every copy of a function brings connections of its own.
