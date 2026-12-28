@@ -1,0 +1,3169 @@
+{
+  "id": "uk-ghg-2026",
+  "publisher": "UK Department for Energy Security and Net Zero",
+  "title": "Greenhouse gas reporting: conversion factors 2026",
+  "version": "1.2",
+  "published": "2026-07-31",
+  "sourceUrl": "https://assets.publishing.service.gov.uk/media/6a6c9748862aaf18d9c62ac9/ghg-conversion-factors-2026-flat-format-revised.xlsx",
+  "sourceSha256": "a9a455ab396dae226d510c7be6233748416d490c41a5d20f3dc7a0c45feecd5e",
+  "licence": {
+    "name": "Open Government Licence v3.0",
+    "url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/"
+  },
+  "attribution": "Contains public sector information licensed under the Open Government Licence v3.0. Source: Department for Energy Security and Net Zero, Greenhouse gas reporting: conversion factors 2026. Crown copyright.",
+  "validity": {
+    "from": "2026-01-01",
+    "to": "2027-01-01",
+    "basis": "publisher",
+    "note": "Published for reporting 2026 emissions."
+  },
+  "gwp": "IPCC AR5, 100 years",
+  "factors": [
+    {
+      "id": "uk-ghg-2026/27_317_3152_14_1",
+      "mode": "air",
+      "category": "freight-flights/domestic-to-from-uk/with-rf",
+      "stage": "ttw",
+      "value": "4.60397",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "gcd",
+        "stated": true
+      },
+      "sourceRef": "Factors by Category, ID 27_317_3152_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_913_3152_14_1",
+      "mode": "air",
+      "category": "freight-flights/domestic-to-from-uk/with-rf",
+      "stage": "wtt",
+      "value": "0.57429",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "gcd",
+        "stated": true
+      },
+      "sourceRef": "Factors by Category, ID 28_913_3152_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/27_317_3153_14_1",
+      "mode": "air",
+      "category": "freight-flights/domestic-to-from-uk/without-rf",
+      "stage": "ttw",
+      "value": "2.71931",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "gcd",
+        "stated": true
+      },
+      "sourceRef": "Factors by Category, ID 27_317_3153_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_913_3153_14_1",
+      "mode": "air",
+      "category": "freight-flights/domestic-to-from-uk/without-rf",
+      "stage": "wtt",
+      "value": "0.57429",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "gcd",
+        "stated": true
+      },
+      "sourceRef": "Factors by Category, ID 28_913_3153_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/27_317_3158_14_1",
+      "mode": "air",
+      "category": "freight-flights/international-to-from-non-uk/with-rf",
+      "stage": "ttw",
+      "value": "0.89939",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "gcd",
+        "stated": true
+      },
+      "sourceRef": "Factors by Category, ID 27_317_3158_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_913_3158_14_1",
+      "mode": "air",
+      "category": "freight-flights/international-to-from-non-uk/with-rf",
+      "stage": "wtt",
+      "value": "0.13516",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "gcd",
+        "stated": true
+      },
+      "sourceRef": "Factors by Category, ID 28_913_3158_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/27_317_3159_14_1",
+      "mode": "air",
+      "category": "freight-flights/international-to-from-non-uk/without-rf",
+      "stage": "ttw",
+      "value": "0.5313",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "gcd",
+        "stated": true
+      },
+      "sourceRef": "Factors by Category, ID 27_317_3159_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_913_3159_14_1",
+      "mode": "air",
+      "category": "freight-flights/international-to-from-non-uk/without-rf",
+      "stage": "wtt",
+      "value": "0.13516",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "gcd",
+        "stated": true
+      },
+      "sourceRef": "Factors by Category, ID 28_913_3159_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/27_317_3156_14_1",
+      "mode": "air",
+      "category": "freight-flights/long-haul-to-from-uk/with-rf",
+      "stage": "ttw",
+      "value": "0.89939",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "gcd",
+        "stated": true
+      },
+      "sourceRef": "Factors by Category, ID 27_317_3156_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_913_3156_14_1",
+      "mode": "air",
+      "category": "freight-flights/long-haul-to-from-uk/with-rf",
+      "stage": "wtt",
+      "value": "0.13516",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "gcd",
+        "stated": true
+      },
+      "sourceRef": "Factors by Category, ID 28_913_3156_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/27_317_3157_14_1",
+      "mode": "air",
+      "category": "freight-flights/long-haul-to-from-uk/without-rf",
+      "stage": "ttw",
+      "value": "0.5313",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "gcd",
+        "stated": true
+      },
+      "sourceRef": "Factors by Category, ID 27_317_3157_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_913_3157_14_1",
+      "mode": "air",
+      "category": "freight-flights/long-haul-to-from-uk/without-rf",
+      "stage": "wtt",
+      "value": "0.13516",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "gcd",
+        "stated": true
+      },
+      "sourceRef": "Factors by Category, ID 28_913_3157_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/27_317_3154_14_1",
+      "mode": "air",
+      "category": "freight-flights/short-haul-to-from-uk/with-rf",
+      "stage": "ttw",
+      "value": "1.27835",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "gcd",
+        "stated": true
+      },
+      "sourceRef": "Factors by Category, ID 27_317_3154_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_913_3154_14_1",
+      "mode": "air",
+      "category": "freight-flights/short-haul-to-from-uk/with-rf",
+      "stage": "wtt",
+      "value": "0.20515",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "gcd",
+        "stated": true
+      },
+      "sourceRef": "Factors by Category, ID 28_913_3154_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/27_317_3155_14_1",
+      "mode": "air",
+      "category": "freight-flights/short-haul-to-from-uk/without-rf",
+      "stage": "ttw",
+      "value": "0.75539",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "gcd",
+        "stated": true
+      },
+      "sourceRef": "Factors by Category, ID 27_317_3155_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_913_3155_14_1",
+      "mode": "air",
+      "category": "freight-flights/short-haul-to-from-uk/without-rf",
+      "stage": "wtt",
+      "value": "0.20515",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "gcd",
+        "stated": true
+      },
+      "sourceRef": "Factors by Category, ID 28_913_3155_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/27_315_3151_14_1",
+      "mode": "rail",
+      "category": "rail/freight-train",
+      "stage": "ttw",
+      "value": "0.02583",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 27_315_3151_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_911_3151_14_1",
+      "mode": "rail",
+      "category": "rail/freight-train",
+      "stage": "wtt",
+      "value": "0.00691",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 28_911_3151_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/27_304_3127_14_1",
+      "mode": "road",
+      "category": "hgv-non-refrigerated-all-diesel/articulated-over-3.5-33t/100-laden",
+      "stage": "ttw",
+      "value": "0.07234",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 27_304_3127_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_907_3127_14_1",
+      "mode": "road",
+      "category": "hgv-non-refrigerated-all-diesel/articulated-over-3.5-33t/100-laden",
+      "stage": "wtt",
+      "value": "0.01639",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 28_907_3127_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/27_304_3126_14_1",
+      "mode": "road",
+      "category": "hgv-non-refrigerated-all-diesel/articulated-over-3.5-33t/50-laden",
+      "stage": "ttw",
+      "value": "0.1209",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 27_304_3126_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_907_3126_14_1",
+      "mode": "road",
+      "category": "hgv-non-refrigerated-all-diesel/articulated-over-3.5-33t/50-laden",
+      "stage": "wtt",
+      "value": "0.02731",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 28_907_3126_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/27_304_3128_14_1",
+      "mode": "road",
+      "category": "hgv-non-refrigerated-all-diesel/articulated-over-3.5-33t/average-laden",
+      "stage": "ttw",
+      "value": "0.12292",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 27_304_3128_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_907_3128_14_1",
+      "mode": "road",
+      "category": "hgv-non-refrigerated-all-diesel/articulated-over-3.5-33t/average-laden",
+      "stage": "wtt",
+      "value": "0.02731",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 28_907_3128_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/27_304_3131_14_1",
+      "mode": "road",
+      "category": "hgv-non-refrigerated-all-diesel/articulated-over-33t/100-laden",
+      "stage": "ttw",
+      "value": "0.0603",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 27_304_3131_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_907_3131_14_1",
+      "mode": "road",
+      "category": "hgv-non-refrigerated-all-diesel/articulated-over-33t/100-laden",
+      "stage": "wtt",
+      "value": "0.01403",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 28_907_3131_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/27_304_3130_14_1",
+      "mode": "road",
+      "category": "hgv-non-refrigerated-all-diesel/articulated-over-33t/50-laden",
+      "stage": "ttw",
+      "value": "0.09678",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 27_304_3130_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_907_3130_14_1",
+      "mode": "road",
+      "category": "hgv-non-refrigerated-all-diesel/articulated-over-33t/50-laden",
+      "stage": "wtt",
+      "value": "0.02244",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 28_907_3130_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/27_304_3132_14_1",
+      "mode": "road",
+      "category": "hgv-non-refrigerated-all-diesel/articulated-over-33t/average-laden",
+      "stage": "ttw",
+      "value": "0.07835",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 27_304_3132_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_907_3132_14_1",
+      "mode": "road",
+      "category": "hgv-non-refrigerated-all-diesel/articulated-over-33t/average-laden",
+      "stage": "wtt",
+      "value": "0.01799",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 28_907_3132_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/27_304_3135_14_1",
+      "mode": "road",
+      "category": "hgv-non-refrigerated-all-diesel/average-non-refrigerated-artics/100-laden",
+      "stage": "ttw",
+      "value": "0.06054",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 27_304_3135_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_907_3135_14_1",
+      "mode": "road",
+      "category": "hgv-non-refrigerated-all-diesel/average-non-refrigerated-artics/100-laden",
+      "stage": "wtt",
+      "value": "0.01409",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 28_907_3135_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/27_304_3134_14_1",
+      "mode": "road",
+      "category": "hgv-non-refrigerated-all-diesel/average-non-refrigerated-artics/50-laden",
+      "stage": "ttw",
+      "value": "0.09728",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 27_304_3134_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_907_3134_14_1",
+      "mode": "road",
+      "category": "hgv-non-refrigerated-all-diesel/average-non-refrigerated-artics/50-laden",
+      "stage": "wtt",
+      "value": "0.02257",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 28_907_3134_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/27_304_3136_14_1",
+      "mode": "road",
+      "category": "hgv-non-refrigerated-all-diesel/average-non-refrigerated-artics/average-laden",
+      "stage": "ttw",
+      "value": "0.07926",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 27_304_3136_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_907_3136_14_1",
+      "mode": "road",
+      "category": "hgv-non-refrigerated-all-diesel/average-non-refrigerated-artics/average-laden",
+      "stage": "wtt",
+      "value": "0.01823",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 28_907_3136_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/27_304_3139_14_1",
+      "mode": "road",
+      "category": "hgv-non-refrigerated-all-diesel/average-non-refrigerated-hgvs/100-laden",
+      "stage": "ttw",
+      "value": "0.07488",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 27_304_3139_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_907_3139_14_1",
+      "mode": "road",
+      "category": "hgv-non-refrigerated-all-diesel/average-non-refrigerated-hgvs/100-laden",
+      "stage": "wtt",
+      "value": "0.01757",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 28_907_3139_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/27_304_3138_14_1",
+      "mode": "road",
+      "category": "hgv-non-refrigerated-all-diesel/average-non-refrigerated-hgvs/50-laden",
+      "stage": "ttw",
+      "value": "0.1232",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 27_304_3138_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_907_3138_14_1",
+      "mode": "road",
+      "category": "hgv-non-refrigerated-all-diesel/average-non-refrigerated-hgvs/50-laden",
+      "stage": "wtt",
+      "value": "0.02886",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 28_907_3138_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/27_304_3140_14_1",
+      "mode": "road",
+      "category": "hgv-non-refrigerated-all-diesel/average-non-refrigerated-hgvs/average-laden",
+      "stage": "ttw",
+      "value": "0.10356",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 27_304_3140_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_907_3140_14_1",
+      "mode": "road",
+      "category": "hgv-non-refrigerated-all-diesel/average-non-refrigerated-hgvs/average-laden",
+      "stage": "wtt",
+      "value": "0.02359",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 28_907_3140_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/27_304_3123_14_1",
+      "mode": "road",
+      "category": "hgv-non-refrigerated-all-diesel/average-non-refrigerated-rigids/100-laden",
+      "stage": "ttw",
+      "value": "0.13149",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 27_304_3123_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_907_3123_14_1",
+      "mode": "road",
+      "category": "hgv-non-refrigerated-all-diesel/average-non-refrigerated-rigids/100-laden",
+      "stage": "wtt",
+      "value": "0.03038",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 28_907_3123_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/27_304_3122_14_1",
+      "mode": "road",
+      "category": "hgv-non-refrigerated-all-diesel/average-non-refrigerated-rigids/50-laden",
+      "stage": "ttw",
+      "value": "0.22551",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 27_304_3122_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_907_3122_14_1",
+      "mode": "road",
+      "category": "hgv-non-refrigerated-all-diesel/average-non-refrigerated-rigids/50-laden",
+      "stage": "wtt",
+      "value": "0.05202",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 28_907_3122_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/27_304_3124_14_1",
+      "mode": "road",
+      "category": "hgv-non-refrigerated-all-diesel/average-non-refrigerated-rigids/average-laden",
+      "stage": "ttw",
+      "value": "0.19947",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 27_304_3124_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_907_3124_14_1",
+      "mode": "road",
+      "category": "hgv-non-refrigerated-all-diesel/average-non-refrigerated-rigids/average-laden",
+      "stage": "wtt",
+      "value": "0.04332",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 28_907_3124_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/27_304_3119_14_1",
+      "mode": "road",
+      "category": "hgv-non-refrigerated-all-diesel/rigid-over-17-tonnes/100-laden",
+      "stage": "ttw",
+      "value": "0.12499",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 27_304_3119_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_907_3119_14_1",
+      "mode": "road",
+      "category": "hgv-non-refrigerated-all-diesel/rigid-over-17-tonnes/100-laden",
+      "stage": "wtt",
+      "value": "0.02878",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 28_907_3119_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/27_304_3118_14_1",
+      "mode": "road",
+      "category": "hgv-non-refrigerated-all-diesel/rigid-over-17-tonnes/50-laden",
+      "stage": "ttw",
+      "value": "0.21222",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 27_304_3118_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_907_3118_14_1",
+      "mode": "road",
+      "category": "hgv-non-refrigerated-all-diesel/rigid-over-17-tonnes/50-laden",
+      "stage": "wtt",
+      "value": "0.04878",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 28_907_3118_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/27_304_3120_14_1",
+      "mode": "road",
+      "category": "hgv-non-refrigerated-all-diesel/rigid-over-17-tonnes/average-laden",
+      "stage": "ttw",
+      "value": "0.17256",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 27_304_3120_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_907_3120_14_1",
+      "mode": "road",
+      "category": "hgv-non-refrigerated-all-diesel/rigid-over-17-tonnes/average-laden",
+      "stage": "wtt",
+      "value": "0.03736",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 28_907_3120_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/27_304_3111_14_1",
+      "mode": "road",
+      "category": "hgv-non-refrigerated-all-diesel/rigid-over-3.5-7.5-tonnes/100-laden",
+      "stage": "ttw",
+      "value": "0.24268",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 27_304_3111_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_907_3111_14_1",
+      "mode": "road",
+      "category": "hgv-non-refrigerated-all-diesel/rigid-over-3.5-7.5-tonnes/100-laden",
+      "stage": "wtt",
+      "value": "0.05775",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 28_907_3111_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/27_304_3110_14_1",
+      "mode": "road",
+      "category": "hgv-non-refrigerated-all-diesel/rigid-over-3.5-7.5-tonnes/50-laden",
+      "stage": "ttw",
+      "value": "0.44976",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 27_304_3110_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_907_3110_14_1",
+      "mode": "road",
+      "category": "hgv-non-refrigerated-all-diesel/rigid-over-3.5-7.5-tonnes/50-laden",
+      "stage": "wtt",
+      "value": "0.10694",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 28_907_3110_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/27_304_3112_14_1",
+      "mode": "road",
+      "category": "hgv-non-refrigerated-all-diesel/rigid-over-3.5-7.5-tonnes/average-laden",
+      "stage": "ttw",
+      "value": "0.54001",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 27_304_3112_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_907_3112_14_1",
+      "mode": "road",
+      "category": "hgv-non-refrigerated-all-diesel/rigid-over-3.5-7.5-tonnes/average-laden",
+      "stage": "wtt",
+      "value": "0.12296",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 28_907_3112_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/27_304_3115_14_1",
+      "mode": "road",
+      "category": "hgv-non-refrigerated-all-diesel/rigid-over-7.5-tonnes-17-tonnes/100-laden",
+      "stage": "ttw",
+      "value": "0.14805",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 27_304_3115_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_907_3115_14_1",
+      "mode": "road",
+      "category": "hgv-non-refrigerated-all-diesel/rigid-over-7.5-tonnes-17-tonnes/100-laden",
+      "stage": "wtt",
+      "value": "0.03585",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 28_907_3115_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/27_304_3114_14_1",
+      "mode": "road",
+      "category": "hgv-non-refrigerated-all-diesel/rigid-over-7.5-tonnes-17-tonnes/50-laden",
+      "stage": "ttw",
+      "value": "0.2635",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 27_304_3114_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_907_3114_14_1",
+      "mode": "road",
+      "category": "hgv-non-refrigerated-all-diesel/rigid-over-7.5-tonnes-17-tonnes/50-laden",
+      "stage": "wtt",
+      "value": "0.06373",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 28_907_3114_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/27_304_3116_14_1",
+      "mode": "road",
+      "category": "hgv-non-refrigerated-all-diesel/rigid-over-7.5-tonnes-17-tonnes/average-laden",
+      "stage": "ttw",
+      "value": "0.43002",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 27_304_3116_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_907_3116_14_1",
+      "mode": "road",
+      "category": "hgv-non-refrigerated-all-diesel/rigid-over-7.5-tonnes-17-tonnes/average-laden",
+      "stage": "wtt",
+      "value": "0.09246",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 28_907_3116_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/27_306_3127_14_1",
+      "mode": "road",
+      "category": "hgv-refrigerated-all-diesel/articulated-over-3.5-33t/100-laden",
+      "stage": "ttw",
+      "value": "0.08369",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 27_306_3127_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_908_3127_14_1",
+      "mode": "road",
+      "category": "hgv-refrigerated-all-diesel/articulated-over-3.5-33t/100-laden",
+      "stage": "wtt",
+      "value": "0.019",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 28_908_3127_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/27_306_3126_14_1",
+      "mode": "road",
+      "category": "hgv-refrigerated-all-diesel/articulated-over-3.5-33t/50-laden",
+      "stage": "ttw",
+      "value": "0.13982",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 27_306_3126_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_908_3126_14_1",
+      "mode": "road",
+      "category": "hgv-refrigerated-all-diesel/articulated-over-3.5-33t/50-laden",
+      "stage": "wtt",
+      "value": "0.03167",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 28_908_3126_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/27_306_3128_14_1",
+      "mode": "road",
+      "category": "hgv-refrigerated-all-diesel/articulated-over-3.5-33t/average-laden",
+      "stage": "ttw",
+      "value": "0.14215",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 27_306_3128_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_908_3128_14_1",
+      "mode": "road",
+      "category": "hgv-refrigerated-all-diesel/articulated-over-3.5-33t/average-laden",
+      "stage": "wtt",
+      "value": "0.03167",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 28_908_3128_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/27_306_3131_14_1",
+      "mode": "road",
+      "category": "hgv-refrigerated-all-diesel/articulated-over-33t/100-laden",
+      "stage": "ttw",
+      "value": "0.06976",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 27_306_3131_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_908_3131_14_1",
+      "mode": "road",
+      "category": "hgv-refrigerated-all-diesel/articulated-over-33t/100-laden",
+      "stage": "wtt",
+      "value": "0.01626",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 28_908_3131_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/27_306_3130_14_1",
+      "mode": "road",
+      "category": "hgv-refrigerated-all-diesel/articulated-over-33t/50-laden",
+      "stage": "ttw",
+      "value": "0.11193",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 27_306_3130_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_908_3130_14_1",
+      "mode": "road",
+      "category": "hgv-refrigerated-all-diesel/articulated-over-33t/50-laden",
+      "stage": "wtt",
+      "value": "0.02602",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 28_908_3130_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/27_306_3132_14_1",
+      "mode": "road",
+      "category": "hgv-refrigerated-all-diesel/articulated-over-33t/average-laden",
+      "stage": "ttw",
+      "value": "0.09061",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 27_306_3132_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_908_3132_14_1",
+      "mode": "road",
+      "category": "hgv-refrigerated-all-diesel/articulated-over-33t/average-laden",
+      "stage": "wtt",
+      "value": "0.02086",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 28_908_3132_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/27_306_3135_14_1",
+      "mode": "road",
+      "category": "hgv-refrigerated-all-diesel/average-refrigerated-artics/100-laden",
+      "stage": "ttw",
+      "value": "0.07004",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 27_306_3135_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_908_3135_14_1",
+      "mode": "road",
+      "category": "hgv-refrigerated-all-diesel/average-refrigerated-artics/100-laden",
+      "stage": "wtt",
+      "value": "0.01634",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 28_908_3135_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/27_306_3134_14_1",
+      "mode": "road",
+      "category": "hgv-refrigerated-all-diesel/average-refrigerated-artics/50-laden",
+      "stage": "ttw",
+      "value": "0.1125",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 27_306_3134_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_908_3134_14_1",
+      "mode": "road",
+      "category": "hgv-refrigerated-all-diesel/average-refrigerated-artics/50-laden",
+      "stage": "wtt",
+      "value": "0.02617",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 28_908_3134_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/27_306_3136_14_1",
+      "mode": "road",
+      "category": "hgv-refrigerated-all-diesel/average-refrigerated-artics/average-laden",
+      "stage": "ttw",
+      "value": "0.09166",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 27_306_3136_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_908_3136_14_1",
+      "mode": "road",
+      "category": "hgv-refrigerated-all-diesel/average-refrigerated-artics/average-laden",
+      "stage": "wtt",
+      "value": "0.02114",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 28_908_3136_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/27_306_3139_14_1",
+      "mode": "road",
+      "category": "hgv-refrigerated-all-diesel/average-refrigerated-hgvs/100-laden",
+      "stage": "ttw",
+      "value": "0.08768",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 27_306_3139_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_908_3139_14_1",
+      "mode": "road",
+      "category": "hgv-refrigerated-all-diesel/average-refrigerated-hgvs/100-laden",
+      "stage": "wtt",
+      "value": "0.02062",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 28_908_3139_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/27_306_3138_14_1",
+      "mode": "road",
+      "category": "hgv-refrigerated-all-diesel/average-refrigerated-hgvs/50-laden",
+      "stage": "ttw",
+      "value": "0.14421",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 27_306_3138_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_908_3138_14_1",
+      "mode": "road",
+      "category": "hgv-refrigerated-all-diesel/average-refrigerated-hgvs/50-laden",
+      "stage": "wtt",
+      "value": "0.03387",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 28_908_3138_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/27_306_3140_14_1",
+      "mode": "road",
+      "category": "hgv-refrigerated-all-diesel/average-refrigerated-hgvs/average-laden",
+      "stage": "ttw",
+      "value": "0.12122",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 27_306_3140_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_908_3140_14_1",
+      "mode": "road",
+      "category": "hgv-refrigerated-all-diesel/average-refrigerated-hgvs/average-laden",
+      "stage": "wtt",
+      "value": "0.02769",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 28_908_3140_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/27_306_3123_14_1",
+      "mode": "road",
+      "category": "hgv-refrigerated-all-diesel/average-refrigerated-rigids/100-laden",
+      "stage": "ttw",
+      "value": "0.15663",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 27_306_3123_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_908_3123_14_1",
+      "mode": "road",
+      "category": "hgv-refrigerated-all-diesel/average-refrigerated-rigids/100-laden",
+      "stage": "wtt",
+      "value": "0.03624",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 28_908_3123_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/27_306_3122_14_1",
+      "mode": "road",
+      "category": "hgv-refrigerated-all-diesel/average-refrigerated-rigids/50-laden",
+      "stage": "ttw",
+      "value": "0.26855",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 27_306_3122_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_908_3122_14_1",
+      "mode": "road",
+      "category": "hgv-refrigerated-all-diesel/average-refrigerated-rigids/50-laden",
+      "stage": "wtt",
+      "value": "0.06206",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 28_908_3122_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/27_306_3124_14_1",
+      "mode": "road",
+      "category": "hgv-refrigerated-all-diesel/average-refrigerated-rigids/average-laden",
+      "stage": "ttw",
+      "value": "0.23753",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 27_306_3124_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_908_3124_14_1",
+      "mode": "road",
+      "category": "hgv-refrigerated-all-diesel/average-refrigerated-rigids/average-laden",
+      "stage": "wtt",
+      "value": "0.05168",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 28_908_3124_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/27_306_3119_14_1",
+      "mode": "road",
+      "category": "hgv-refrigerated-all-diesel/rigid-over-17-tonnes/100-laden",
+      "stage": "ttw",
+      "value": "0.14889",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 27_306_3119_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_908_3119_14_1",
+      "mode": "road",
+      "category": "hgv-refrigerated-all-diesel/rigid-over-17-tonnes/100-laden",
+      "stage": "wtt",
+      "value": "0.03434",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 28_908_3119_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/27_306_3118_14_1",
+      "mode": "road",
+      "category": "hgv-refrigerated-all-diesel/rigid-over-17-tonnes/50-laden",
+      "stage": "ttw",
+      "value": "0.25273",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 27_306_3118_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_908_3118_14_1",
+      "mode": "road",
+      "category": "hgv-refrigerated-all-diesel/rigid-over-17-tonnes/50-laden",
+      "stage": "wtt",
+      "value": "0.0582",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 28_908_3118_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/27_306_3120_14_1",
+      "mode": "road",
+      "category": "hgv-refrigerated-all-diesel/rigid-over-17-tonnes/average-laden",
+      "stage": "ttw",
+      "value": "0.20547",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 27_306_3120_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_908_3120_14_1",
+      "mode": "road",
+      "category": "hgv-refrigerated-all-diesel/rigid-over-17-tonnes/average-laden",
+      "stage": "wtt",
+      "value": "0.04457",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 28_908_3120_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/27_306_3111_14_1",
+      "mode": "road",
+      "category": "hgv-refrigerated-all-diesel/rigid-over-3.5-7.5-tonnes/100-laden",
+      "stage": "ttw",
+      "value": "0.28904",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 27_306_3111_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_908_3111_14_1",
+      "mode": "road",
+      "category": "hgv-refrigerated-all-diesel/rigid-over-3.5-7.5-tonnes/100-laden",
+      "stage": "wtt",
+      "value": "0.06889",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 28_908_3111_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/27_306_3110_14_1",
+      "mode": "road",
+      "category": "hgv-refrigerated-all-diesel/rigid-over-3.5-7.5-tonnes/50-laden",
+      "stage": "ttw",
+      "value": "0.5356",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 27_306_3110_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_908_3110_14_1",
+      "mode": "road",
+      "category": "hgv-refrigerated-all-diesel/rigid-over-3.5-7.5-tonnes/50-laden",
+      "stage": "wtt",
+      "value": "0.12758",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 28_908_3110_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/27_306_3112_14_1",
+      "mode": "road",
+      "category": "hgv-refrigerated-all-diesel/rigid-over-3.5-7.5-tonnes/average-laden",
+      "stage": "ttw",
+      "value": "0.64319",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 27_306_3112_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_908_3112_14_1",
+      "mode": "road",
+      "category": "hgv-refrigerated-all-diesel/rigid-over-3.5-7.5-tonnes/average-laden",
+      "stage": "wtt",
+      "value": "0.14669",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 28_908_3112_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/27_306_3115_14_1",
+      "mode": "road",
+      "category": "hgv-refrigerated-all-diesel/rigid-over-7.5-tonnes-17-tonnes/100-laden",
+      "stage": "ttw",
+      "value": "0.17638",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 27_306_3115_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_908_3115_14_1",
+      "mode": "road",
+      "category": "hgv-refrigerated-all-diesel/rigid-over-7.5-tonnes-17-tonnes/100-laden",
+      "stage": "wtt",
+      "value": "0.04277",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 28_908_3115_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/27_306_3114_14_1",
+      "mode": "road",
+      "category": "hgv-refrigerated-all-diesel/rigid-over-7.5-tonnes-17-tonnes/50-laden",
+      "stage": "ttw",
+      "value": "0.31386",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 27_306_3114_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_908_3114_14_1",
+      "mode": "road",
+      "category": "hgv-refrigerated-all-diesel/rigid-over-7.5-tonnes-17-tonnes/50-laden",
+      "stage": "wtt",
+      "value": "0.07603",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 28_908_3114_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/27_306_3116_14_1",
+      "mode": "road",
+      "category": "hgv-refrigerated-all-diesel/rigid-over-7.5-tonnes-17-tonnes/average-laden",
+      "stage": "ttw",
+      "value": "0.51229",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 27_306_3116_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_908_3116_14_1",
+      "mode": "road",
+      "category": "hgv-refrigerated-all-diesel/rigid-over-7.5-tonnes-17-tonnes/average-laden",
+      "stage": "wtt",
+      "value": "0.11031",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 28_908_3116_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/27_303_3104_14_1",
+      "mode": "road",
+      "category": "vans/average-up-to-3.5-tonnes/cng",
+      "stage": "ttw",
+      "value": "0.62503",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 27_303_3104_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_906_3104_14_1",
+      "mode": "road",
+      "category": "vans/average-up-to-3.5-tonnes/cng",
+      "stage": "wtt",
+      "value": "0.12816",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 28_906_3104_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/27_303_3102_14_1",
+      "mode": "road",
+      "category": "vans/average-up-to-3.5-tonnes/diesel",
+      "stage": "ttw",
+      "value": "0.63511",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 27_303_3102_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_906_3102_14_1",
+      "mode": "road",
+      "category": "vans/average-up-to-3.5-tonnes/diesel",
+      "stage": "wtt",
+      "value": "0.15095",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 28_906_3102_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/27_303_3105_14_1",
+      "mode": "road",
+      "category": "vans/average-up-to-3.5-tonnes/lpg",
+      "stage": "ttw",
+      "value": "0.68715",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 27_303_3105_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_906_3105_14_1",
+      "mode": "road",
+      "category": "vans/average-up-to-3.5-tonnes/lpg",
+      "stage": "wtt",
+      "value": "0.08119",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 28_906_3105_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/27_303_3103_14_1",
+      "mode": "road",
+      "category": "vans/average-up-to-3.5-tonnes/petrol",
+      "stage": "ttw",
+      "value": "0.8381",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 27_303_3103_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_906_3103_14_1",
+      "mode": "road",
+      "category": "vans/average-up-to-3.5-tonnes/petrol",
+      "stage": "wtt",
+      "value": "0.22943",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 28_906_3103_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/27_303_3106_14_1",
+      "mode": "road",
+      "category": "vans/average-up-to-3.5-tonnes/unknown",
+      "stage": "ttw",
+      "value": "0.6394",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 27_303_3106_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_906_3106_14_1",
+      "mode": "road",
+      "category": "vans/average-up-to-3.5-tonnes/unknown",
+      "stage": "wtt",
+      "value": "0.15335",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 28_906_3106_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/27_303_3081_14_1",
+      "mode": "road",
+      "category": "vans/class-i-up-to-1.305-tonnes/diesel",
+      "stage": "ttw",
+      "value": "0.87948",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 27_303_3081_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_906_3081_14_1",
+      "mode": "road",
+      "category": "vans/class-i-up-to-1.305-tonnes/diesel",
+      "stage": "wtt",
+      "value": "0.20817",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 28_906_3081_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/27_303_3082_14_1",
+      "mode": "road",
+      "category": "vans/class-i-up-to-1.305-tonnes/petrol",
+      "stage": "ttw",
+      "value": "1.4002",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 27_303_3082_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_906_3082_14_1",
+      "mode": "road",
+      "category": "vans/class-i-up-to-1.305-tonnes/petrol",
+      "stage": "wtt",
+      "value": "0.32847",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 28_906_3082_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/27_303_3088_14_1",
+      "mode": "road",
+      "category": "vans/class-ii-1.305-to-1.74-tonnes/diesel",
+      "stage": "ttw",
+      "value": "0.62938",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 27_303_3088_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_906_3088_14_1",
+      "mode": "road",
+      "category": "vans/class-ii-1.305-to-1.74-tonnes/diesel",
+      "stage": "wtt",
+      "value": "0.14937",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 28_906_3088_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/27_303_3089_14_1",
+      "mode": "road",
+      "category": "vans/class-ii-1.305-to-1.74-tonnes/petrol",
+      "stage": "ttw",
+      "value": "0.79889",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 27_303_3089_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_906_3089_14_1",
+      "mode": "road",
+      "category": "vans/class-ii-1.305-to-1.74-tonnes/petrol",
+      "stage": "wtt",
+      "value": "0.23153",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 28_906_3089_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/27_303_3095_14_1",
+      "mode": "road",
+      "category": "vans/class-iii-1.74-to-3.5-tonnes/diesel",
+      "stage": "ttw",
+      "value": "0.63229",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 27_303_3095_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_906_3095_14_1",
+      "mode": "road",
+      "category": "vans/class-iii-1.74-to-3.5-tonnes/diesel",
+      "stage": "wtt",
+      "value": "0.15037",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 28_906_3095_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/27_303_3096_14_1",
+      "mode": "road",
+      "category": "vans/class-iii-1.74-to-3.5-tonnes/petrol",
+      "stage": "ttw",
+      "value": "0.81904",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 27_303_3096_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_906_3096_14_1",
+      "mode": "road",
+      "category": "vans/class-iii-1.74-to-3.5-tonnes/petrol",
+      "stage": "wtt",
+      "value": "0.24164",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 28_906_3096_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/27_320_3220_14_1",
+      "mode": "sea",
+      "category": "cargo-ship/bulk-carrier/0-9999-dwt",
+      "stage": "ttw",
+      "value": "0.02956",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 27_320_3220_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_916_3220_14_1",
+      "mode": "sea",
+      "category": "cargo-ship/bulk-carrier/0-9999-dwt",
+      "stage": "wtt",
+      "value": "0.0067",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 28_916_3220_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/27_320_3219_14_1",
+      "mode": "sea",
+      "category": "cargo-ship/bulk-carrier/10-000-34-999-dwt",
+      "stage": "ttw",
+      "value": "0.008",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 27_320_3219_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_916_3219_14_1",
+      "mode": "sea",
+      "category": "cargo-ship/bulk-carrier/10-000-34-999-dwt",
+      "stage": "wtt",
+      "value": "0.00181",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 28_916_3219_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/27_320_3216_14_1",
+      "mode": "sea",
+      "category": "cargo-ship/bulk-carrier/100-000-199-999-dwt",
+      "stage": "ttw",
+      "value": "0.00304",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 27_320_3216_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_916_3216_14_1",
+      "mode": "sea",
+      "category": "cargo-ship/bulk-carrier/100-000-199-999-dwt",
+      "stage": "wtt",
+      "value": "0.00069",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 28_916_3216_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/27_320_3215_14_1",
+      "mode": "sea",
+      "category": "cargo-ship/bulk-carrier/200-000-plus-dwt",
+      "stage": "ttw",
+      "value": "0.00253",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 27_320_3215_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_916_3215_14_1",
+      "mode": "sea",
+      "category": "cargo-ship/bulk-carrier/200-000-plus-dwt",
+      "stage": "wtt",
+      "value": "0.00057",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 28_916_3215_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/27_320_3218_14_1",
+      "mode": "sea",
+      "category": "cargo-ship/bulk-carrier/35-000-59-999-dwt",
+      "stage": "ttw",
+      "value": "0.00577",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 27_320_3218_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_916_3218_14_1",
+      "mode": "sea",
+      "category": "cargo-ship/bulk-carrier/35-000-59-999-dwt",
+      "stage": "wtt",
+      "value": "0.00131",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 28_916_3218_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/27_320_3217_14_1",
+      "mode": "sea",
+      "category": "cargo-ship/bulk-carrier/60-000-99-999-dwt",
+      "stage": "ttw",
+      "value": "0.00415",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 27_320_3217_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_916_3217_14_1",
+      "mode": "sea",
+      "category": "cargo-ship/bulk-carrier/60-000-99-999-dwt",
+      "stage": "wtt",
+      "value": "0.00094",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 28_916_3217_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/27_320_3221_14_1",
+      "mode": "sea",
+      "category": "cargo-ship/bulk-carrier/average",
+      "stage": "ttw",
+      "value": "0.00353",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 27_320_3221_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_916_3221_14_1",
+      "mode": "sea",
+      "category": "cargo-ship/bulk-carrier/average",
+      "stage": "wtt",
+      "value": "0.0008",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 28_916_3221_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/27_320_3234_14_1",
+      "mode": "sea",
+      "category": "cargo-ship/container-ship/0-999-teu",
+      "stage": "ttw",
+      "value": "0.03675",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 27_320_3234_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_916_3234_14_1",
+      "mode": "sea",
+      "category": "cargo-ship/container-ship/0-999-teu",
+      "stage": "wtt",
+      "value": "0.00833",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 28_916_3234_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/27_320_3233_14_1",
+      "mode": "sea",
+      "category": "cargo-ship/container-ship/1000-1999-teu",
+      "stage": "ttw",
+      "value": "0.0325",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 27_320_3233_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_916_3233_14_1",
+      "mode": "sea",
+      "category": "cargo-ship/container-ship/1000-1999-teu",
+      "stage": "wtt",
+      "value": "0.00737",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 28_916_3233_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/27_320_3232_14_1",
+      "mode": "sea",
+      "category": "cargo-ship/container-ship/2000-2999-teu",
+      "stage": "ttw",
+      "value": "0.02025",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 27_320_3232_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_916_3232_14_1",
+      "mode": "sea",
+      "category": "cargo-ship/container-ship/2000-2999-teu",
+      "stage": "wtt",
+      "value": "0.00459",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 28_916_3232_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/27_320_3231_14_1",
+      "mode": "sea",
+      "category": "cargo-ship/container-ship/3000-4999-teu",
+      "stage": "ttw",
+      "value": "0.01681",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 27_320_3231_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_916_3231_14_1",
+      "mode": "sea",
+      "category": "cargo-ship/container-ship/3000-4999-teu",
+      "stage": "wtt",
+      "value": "0.00381",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 28_916_3231_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/27_320_3230_14_1",
+      "mode": "sea",
+      "category": "cargo-ship/container-ship/5000-7999-teu",
+      "stage": "ttw",
+      "value": "0.01681",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 27_320_3230_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_916_3230_14_1",
+      "mode": "sea",
+      "category": "cargo-ship/container-ship/5000-7999-teu",
+      "stage": "wtt",
+      "value": "0.00381",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 28_916_3230_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/27_320_3229_14_1",
+      "mode": "sea",
+      "category": "cargo-ship/container-ship/8000-plus-teu",
+      "stage": "ttw",
+      "value": "0.01266",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 27_320_3229_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_916_3229_14_1",
+      "mode": "sea",
+      "category": "cargo-ship/container-ship/8000-plus-teu",
+      "stage": "wtt",
+      "value": "0.00287",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 28_916_3229_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/27_320_3235_14_1",
+      "mode": "sea",
+      "category": "cargo-ship/container-ship/average",
+      "stage": "ttw",
+      "value": "0.01612",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 27_320_3235_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_916_3235_14_1",
+      "mode": "sea",
+      "category": "cargo-ship/container-ship/average",
+      "stage": "wtt",
+      "value": "0.00365",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 28_916_3235_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/27_320_3224_14_1",
+      "mode": "sea",
+      "category": "cargo-ship/general-cargo/0-4999-dwt",
+      "stage": "ttw",
+      "value": "0.01407",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 27_320_3224_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_916_3224_14_1",
+      "mode": "sea",
+      "category": "cargo-ship/general-cargo/0-4999-dwt",
+      "stage": "wtt",
+      "value": "0.00319",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 28_916_3224_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/27_320_3227_14_1",
+      "mode": "sea",
+      "category": "cargo-ship/general-cargo/0-4999-dwt-100-plus-teu",
+      "stage": "ttw",
+      "value": "0.02005",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 27_320_3227_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_916_3227_14_1",
+      "mode": "sea",
+      "category": "cargo-ship/general-cargo/0-4999-dwt-100-plus-teu",
+      "stage": "wtt",
+      "value": "0.00455",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 28_916_3227_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/27_320_3222_14_1",
+      "mode": "sea",
+      "category": "cargo-ship/general-cargo/10-000-plus-dwt",
+      "stage": "ttw",
+      "value": "0.01205",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 27_320_3222_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_916_3222_14_1",
+      "mode": "sea",
+      "category": "cargo-ship/general-cargo/10-000-plus-dwt",
+      "stage": "wtt",
+      "value": "0.00273",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 28_916_3222_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/27_320_3225_14_1",
+      "mode": "sea",
+      "category": "cargo-ship/general-cargo/10-000-plus-dwt-100-plus-teu",
+      "stage": "ttw",
+      "value": "0.01114",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 27_320_3225_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_916_3225_14_1",
+      "mode": "sea",
+      "category": "cargo-ship/general-cargo/10-000-plus-dwt-100-plus-teu",
+      "stage": "wtt",
+      "value": "0.00253",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 28_916_3225_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/27_320_3223_14_1",
+      "mode": "sea",
+      "category": "cargo-ship/general-cargo/5000-9999-dwt",
+      "stage": "ttw",
+      "value": "0.016",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 27_320_3223_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_916_3223_14_1",
+      "mode": "sea",
+      "category": "cargo-ship/general-cargo/5000-9999-dwt",
+      "stage": "wtt",
+      "value": "0.00363",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 28_916_3223_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/27_320_3226_14_1",
+      "mode": "sea",
+      "category": "cargo-ship/general-cargo/5000-9999-dwt-100-plus-teu",
+      "stage": "ttw",
+      "value": "0.01772",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 27_320_3226_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_916_3226_14_1",
+      "mode": "sea",
+      "category": "cargo-ship/general-cargo/5000-9999-dwt-100-plus-teu",
+      "stage": "wtt",
+      "value": "0.00402",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 28_916_3226_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/27_320_3228_14_1",
+      "mode": "sea",
+      "category": "cargo-ship/general-cargo/average",
+      "stage": "ttw",
+      "value": "0.01321",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 27_320_3228_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_916_3228_14_1",
+      "mode": "sea",
+      "category": "cargo-ship/general-cargo/average",
+      "stage": "wtt",
+      "value": "0.003",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 28_916_3228_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/27_320_3242_14_1",
+      "mode": "sea",
+      "category": "cargo-ship/large-ropax-ferry/average",
+      "stage": "ttw",
+      "value": "0.37612",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 27_320_3242_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_916_3242_14_1",
+      "mode": "sea",
+      "category": "cargo-ship/large-ropax-ferry/average",
+      "stage": "wtt",
+      "value": "0.08528",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 28_916_3242_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/27_320_3243_14_1",
+      "mode": "sea",
+      "category": "cargo-ship/refrigerated-cargo/all-dwt",
+      "stage": "ttw",
+      "value": "0.01306",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 27_320_3243_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_916_3243_14_1",
+      "mode": "sea",
+      "category": "cargo-ship/refrigerated-cargo/all-dwt",
+      "stage": "wtt",
+      "value": "0.00296",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 28_916_3243_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/27_320_3240_14_1",
+      "mode": "sea",
+      "category": "cargo-ship/roro-ferry/0-1999-lm",
+      "stage": "ttw",
+      "value": "0.06105",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 27_320_3240_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_916_3240_14_1",
+      "mode": "sea",
+      "category": "cargo-ship/roro-ferry/0-1999-lm",
+      "stage": "wtt",
+      "value": "0.01384",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 28_916_3240_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/27_320_3239_14_1",
+      "mode": "sea",
+      "category": "cargo-ship/roro-ferry/2000-plus-lm",
+      "stage": "ttw",
+      "value": "0.05012",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 27_320_3239_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_916_3239_14_1",
+      "mode": "sea",
+      "category": "cargo-ship/roro-ferry/2000-plus-lm",
+      "stage": "wtt",
+      "value": "0.01136",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 28_916_3239_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/27_320_3241_14_1",
+      "mode": "sea",
+      "category": "cargo-ship/roro-ferry/average",
+      "stage": "ttw",
+      "value": "0.05158",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 27_320_3241_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_916_3241_14_1",
+      "mode": "sea",
+      "category": "cargo-ship/roro-ferry/average",
+      "stage": "wtt",
+      "value": "0.0117",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 28_916_3241_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/27_320_3237_14_1",
+      "mode": "sea",
+      "category": "cargo-ship/vehicle-transport/0-3999-ceu",
+      "stage": "ttw",
+      "value": "0.05832",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 27_320_3237_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_916_3237_14_1",
+      "mode": "sea",
+      "category": "cargo-ship/vehicle-transport/0-3999-ceu",
+      "stage": "wtt",
+      "value": "0.01322",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 28_916_3237_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/27_320_3236_14_1",
+      "mode": "sea",
+      "category": "cargo-ship/vehicle-transport/4000-plus-ceu",
+      "stage": "ttw",
+      "value": "0.0324",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 27_320_3236_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_916_3236_14_1",
+      "mode": "sea",
+      "category": "cargo-ship/vehicle-transport/4000-plus-ceu",
+      "stage": "wtt",
+      "value": "0.00735",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 28_916_3236_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/27_320_3238_14_1",
+      "mode": "sea",
+      "category": "cargo-ship/vehicle-transport/average",
+      "stage": "ttw",
+      "value": "0.03852",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 27_320_3238_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_916_3238_14_1",
+      "mode": "sea",
+      "category": "cargo-ship/vehicle-transport/average",
+      "stage": "wtt",
+      "value": "0.00873",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 28_916_3238_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/27_319_3207_14_1",
+      "mode": "sea",
+      "category": "sea-tanker/chemical-tanker/0-4999-dwt",
+      "stage": "ttw",
+      "value": "0.02248",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 27_319_3207_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_915_3207_14_1",
+      "mode": "sea",
+      "category": "sea-tanker/chemical-tanker/0-4999-dwt",
+      "stage": "wtt",
+      "value": "0.0051",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 28_915_3207_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/27_319_3205_14_1",
+      "mode": "sea",
+      "category": "sea-tanker/chemical-tanker/10-000-19-999-dwt",
+      "stage": "ttw",
+      "value": "0.01093",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 27_319_3205_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_915_3205_14_1",
+      "mode": "sea",
+      "category": "sea-tanker/chemical-tanker/10-000-19-999-dwt",
+      "stage": "wtt",
+      "value": "0.00248",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 28_915_3205_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/27_319_3204_14_1",
+      "mode": "sea",
+      "category": "sea-tanker/chemical-tanker/20-000-plus-dwt",
+      "stage": "ttw",
+      "value": "0.0085",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 27_319_3204_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_915_3204_14_1",
+      "mode": "sea",
+      "category": "sea-tanker/chemical-tanker/20-000-plus-dwt",
+      "stage": "wtt",
+      "value": "0.00193",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 28_915_3204_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/27_319_3206_14_1",
+      "mode": "sea",
+      "category": "sea-tanker/chemical-tanker/5000-9999-dwt",
+      "stage": "ttw",
+      "value": "0.01529",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 27_319_3206_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_915_3206_14_1",
+      "mode": "sea",
+      "category": "sea-tanker/chemical-tanker/5000-9999-dwt",
+      "stage": "wtt",
+      "value": "0.00347",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 28_915_3206_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/27_319_3208_14_1",
+      "mode": "sea",
+      "category": "sea-tanker/chemical-tanker/average",
+      "stage": "ttw",
+      "value": "0.01031",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 27_319_3208_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_915_3208_14_1",
+      "mode": "sea",
+      "category": "sea-tanker/chemical-tanker/average",
+      "stage": "wtt",
+      "value": "0.00234",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 28_915_3208_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/27_319_3196_14_1",
+      "mode": "sea",
+      "category": "sea-tanker/crude-tanker/0-9999-dwt",
+      "stage": "ttw",
+      "value": "0.03371",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 27_319_3196_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_915_3196_14_1",
+      "mode": "sea",
+      "category": "sea-tanker/crude-tanker/0-9999-dwt",
+      "stage": "wtt",
+      "value": "0.00764",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 28_915_3196_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/27_319_3195_14_1",
+      "mode": "sea",
+      "category": "sea-tanker/crude-tanker/10-000-59-999-dwt",
+      "stage": "ttw",
+      "value": "0.00921",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 27_319_3195_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_915_3195_14_1",
+      "mode": "sea",
+      "category": "sea-tanker/crude-tanker/10-000-59-999-dwt",
+      "stage": "wtt",
+      "value": "0.00209",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 28_915_3195_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/27_319_3192_14_1",
+      "mode": "sea",
+      "category": "sea-tanker/crude-tanker/120-000-199-999-dwt",
+      "stage": "ttw",
+      "value": "0.00445",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 27_319_3192_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_915_3192_14_1",
+      "mode": "sea",
+      "category": "sea-tanker/crude-tanker/120-000-199-999-dwt",
+      "stage": "wtt",
+      "value": "0.00101",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 28_915_3192_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/27_319_3191_14_1",
+      "mode": "sea",
+      "category": "sea-tanker/crude-tanker/200-000-plus-dwt",
+      "stage": "ttw",
+      "value": "0.00294",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 27_319_3191_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_915_3191_14_1",
+      "mode": "sea",
+      "category": "sea-tanker/crude-tanker/200-000-plus-dwt",
+      "stage": "wtt",
+      "value": "0.00067",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 28_915_3191_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/27_319_3194_14_1",
+      "mode": "sea",
+      "category": "sea-tanker/crude-tanker/60-000-79-999-dwt",
+      "stage": "ttw",
+      "value": "0.00759",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 27_319_3194_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_915_3194_14_1",
+      "mode": "sea",
+      "category": "sea-tanker/crude-tanker/60-000-79-999-dwt",
+      "stage": "wtt",
+      "value": "0.00172",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 28_915_3194_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/27_319_3193_14_1",
+      "mode": "sea",
+      "category": "sea-tanker/crude-tanker/80-000-119-999-dwt",
+      "stage": "ttw",
+      "value": "0.00597",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 27_319_3193_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_915_3193_14_1",
+      "mode": "sea",
+      "category": "sea-tanker/crude-tanker/80-000-119-999-dwt",
+      "stage": "wtt",
+      "value": "0.00135",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 28_915_3193_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/27_319_3197_14_1",
+      "mode": "sea",
+      "category": "sea-tanker/crude-tanker/average",
+      "stage": "ttw",
+      "value": "0.00457",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 27_319_3197_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_915_3197_14_1",
+      "mode": "sea",
+      "category": "sea-tanker/crude-tanker/average",
+      "stage": "wtt",
+      "value": "0.00104",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 28_915_3197_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/27_319_3210_14_1",
+      "mode": "sea",
+      "category": "sea-tanker/lng-tanker/0-199-999-m3",
+      "stage": "ttw",
+      "value": "0.01468",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 27_319_3210_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_915_3210_14_1",
+      "mode": "sea",
+      "category": "sea-tanker/lng-tanker/0-199-999-m3",
+      "stage": "wtt",
+      "value": "0.00333",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 28_915_3210_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/27_319_3209_14_1",
+      "mode": "sea",
+      "category": "sea-tanker/lng-tanker/200-000-plus-m3",
+      "stage": "ttw",
+      "value": "0.00942",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 27_319_3209_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_915_3209_14_1",
+      "mode": "sea",
+      "category": "sea-tanker/lng-tanker/200-000-plus-m3",
+      "stage": "wtt",
+      "value": "0.00214",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 28_915_3209_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/27_319_3211_14_1",
+      "mode": "sea",
+      "category": "sea-tanker/lng-tanker/average",
+      "stage": "ttw",
+      "value": "0.01153",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 27_319_3211_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_915_3211_14_1",
+      "mode": "sea",
+      "category": "sea-tanker/lng-tanker/average",
+      "stage": "wtt",
+      "value": "0.00262",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 28_915_3211_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/27_319_3213_14_1",
+      "mode": "sea",
+      "category": "sea-tanker/lpg-tanker/0-49-999-m3",
+      "stage": "ttw",
+      "value": "0.04404",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 27_319_3213_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_915_3213_14_1",
+      "mode": "sea",
+      "category": "sea-tanker/lpg-tanker/0-49-999-m3",
+      "stage": "wtt",
+      "value": "0.00999",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 28_915_3213_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/27_319_3212_14_1",
+      "mode": "sea",
+      "category": "sea-tanker/lpg-tanker/50-000-plus-m3",
+      "stage": "ttw",
+      "value": "0.00911",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 27_319_3212_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_915_3212_14_1",
+      "mode": "sea",
+      "category": "sea-tanker/lpg-tanker/50-000-plus-m3",
+      "stage": "wtt",
+      "value": "0.00207",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 28_915_3212_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/27_319_3214_14_1",
+      "mode": "sea",
+      "category": "sea-tanker/lpg-tanker/average",
+      "stage": "ttw",
+      "value": "0.01037",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 27_319_3214_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_915_3214_14_1",
+      "mode": "sea",
+      "category": "sea-tanker/lpg-tanker/average",
+      "stage": "wtt",
+      "value": "0.00235",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 28_915_3214_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/27_319_3202_14_1",
+      "mode": "sea",
+      "category": "sea-tanker/products-tanker/0-4999-dwt",
+      "stage": "ttw",
+      "value": "0.04556",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 27_319_3202_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_915_3202_14_1",
+      "mode": "sea",
+      "category": "sea-tanker/products-tanker/0-4999-dwt",
+      "stage": "wtt",
+      "value": "0.01033",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 28_915_3202_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/27_319_3200_14_1",
+      "mode": "sea",
+      "category": "sea-tanker/products-tanker/10-000-19-999-dwt",
+      "stage": "ttw",
+      "value": "0.01893",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 27_319_3200_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_915_3200_14_1",
+      "mode": "sea",
+      "category": "sea-tanker/products-tanker/10-000-19-999-dwt",
+      "stage": "wtt",
+      "value": "0.00429",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 28_915_3200_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/27_319_3199_14_1",
+      "mode": "sea",
+      "category": "sea-tanker/products-tanker/20-000-59-999-dwt",
+      "stage": "ttw",
+      "value": "0.01043",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 27_319_3199_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_915_3199_14_1",
+      "mode": "sea",
+      "category": "sea-tanker/products-tanker/20-000-59-999-dwt",
+      "stage": "wtt",
+      "value": "0.00236",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 28_915_3199_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/27_319_3201_14_1",
+      "mode": "sea",
+      "category": "sea-tanker/products-tanker/5000-9999-dwt",
+      "stage": "ttw",
+      "value": "0.02956",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 27_319_3201_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_915_3201_14_1",
+      "mode": "sea",
+      "category": "sea-tanker/products-tanker/5000-9999-dwt",
+      "stage": "wtt",
+      "value": "0.0067",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 28_915_3201_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/27_319_3198_14_1",
+      "mode": "sea",
+      "category": "sea-tanker/products-tanker/60-000-plus-dwt",
+      "stage": "ttw",
+      "value": "0.00577",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 27_319_3198_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_915_3198_14_1",
+      "mode": "sea",
+      "category": "sea-tanker/products-tanker/60-000-plus-dwt",
+      "stage": "wtt",
+      "value": "0.00131",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 28_915_3198_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/27_319_3203_14_1",
+      "mode": "sea",
+      "category": "sea-tanker/products-tanker/average",
+      "stage": "ttw",
+      "value": "0.00902",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 27_319_3203_14_1"
+    },
+    {
+      "id": "uk-ghg-2026/28_915_3203_14_1",
+      "mode": "sea",
+      "category": "sea-tanker/products-tanker/average",
+      "stage": "wtt",
+      "value": "0.00205",
+      "unit": "kgCO2e/tonne-km",
+      "distance": {
+        "basis": "actual",
+        "stated": false
+      },
+      "sourceRef": "Factors by Category, ID 28_915_3203_14_1"
+    }
+  ]
+}

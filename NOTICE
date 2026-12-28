@@ -1,0 +1,20 @@
+Plimsoll
+Copyright 2026 Richa Joshi
+
+The software is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+The emission factors in packages/factors/data are the work of others and keep their own terms:
+
+- uk-ghg-2025.json and uk-ghg-2026.json contain public sector information licensed under the Open
+  Government Licence v3.0. Source: Department for Energy Security and Net Zero, "Greenhouse gas
+  reporting: conversion factors 2025" and "... 2026". Crown copyright.
+  https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/
+
+- us-epa-2025.json contains data from the US Environmental Protection Agency, GHG Emission Factors
+  Hub, January 2025, which EPA places in the public domain in the United States by default
+  (17 U.S.C. 105). https://edg.epa.gov/epa_data_license.html
+
+Neither publisher endorses this project.
+
+The calculation method cites the Global Logistics Emissions Council Framework v3.3, copyright Smart
+Freight Centre, 2026. None of its tables or worked examples are reproduced here.
