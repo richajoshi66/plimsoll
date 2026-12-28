@@ -57,5 +57,5 @@ scripts/architecture.test.ts  # the canaries: one deliberately bad snippet per r
 - fast-check 5 is asynchronous: `await fc.assert(...)`, or a failing property goes unnoticed. ESLint `no-floating-promises` enforces it.
 - Never edit `packages/factors/data` by hand. Change `tools/extract_factors.py` and run it; `--check` compares with the sources.
 - Cite the GLEC Framework section beside each rule of the method. Do not copy its tables or examples.
-- Database tests share one database per run. A check that locks whole tables, such as `TRUNCATE`, goes in `withFreshDatabase`, or it can deadlock with another file.
+- Database tests share one database per run. A check that creates tables, or locks whole ones as `TRUNCATE` does, goes in `withFreshDatabase`, or it interferes with other files.
 - When you add a rule that protects a number, break it on purpose once and see a test fail.

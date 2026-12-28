@@ -16,7 +16,14 @@ import {
   type Tx,
   withTenant,
 } from "../src/index.ts";
-import { correctFactors, leg, newTenant, pools, shipment } from "./support/db.ts";
+import {
+  correctFactors,
+  leg,
+  newTenant,
+  pools,
+  shipment,
+  withFreshDatabase,
+} from "./support/db.ts";
 
 const { app, owner, admin } = pools();
 
@@ -80,25 +87,27 @@ describe("an entry superseded today", () => {
 describe("a calculation that commits after a report was read", () => {
   it("does change the past when rows carry recorded_at DEFAULT now()", async () => {
     // The design this project rejects, kept here to show the failure is real.
-    await admin.query(
-      "CREATE TABLE naive (kg integer NOT NULL, recorded_at timestamptz NOT NULL DEFAULT now())",
-    );
-    const slow = await admin.connect();
-    await slow.query("BEGIN");
-    await slow.query("SELECT now()");
-    const moment = await clock();
-    const report = async (): Promise<number> => {
-      const { rows } = await admin.query<{ kg: number }>(
-        "SELECT coalesce(sum(kg), 0)::integer AS kg FROM naive WHERE recorded_at <= $1",
-        [moment],
+    await withFreshDatabase(admin, async (db) => {
+      await db.query(
+        "CREATE TABLE naive (kg integer NOT NULL, recorded_at timestamptz NOT NULL DEFAULT now())",
       );
-      return rows[0]!.kg;
-    };
-    const before = await report();
-    await slow.query("INSERT INTO naive (kg) VALUES (100)");
-    await slow.query("COMMIT");
-    slow.release();
-    expect([before, await report()]).toEqual([0, 100]);
+      const slow = await db.connect();
+      await slow.query("BEGIN");
+      await slow.query("SELECT now()");
+      const moment = await clock();
+      const report = async (): Promise<number> => {
+        const { rows } = await db.query<{ kg: number }>(
+          "SELECT coalesce(sum(kg), 0)::integer AS kg FROM naive WHERE recorded_at <= $1",
+          [moment],
+        );
+        return rows[0]!.kg;
+      };
+      const before = await report();
+      await slow.query("INSERT INTO naive (kg) VALUES (100)");
+      await slow.query("COMMIT");
+      slow.release();
+      expect([before, await report()]).toEqual([0, 100]);
+    });
   });
 
   it("gets a later number and a later time, however early it started", async () => {
