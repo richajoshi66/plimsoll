@@ -6,6 +6,7 @@ import { one, type Pool, type Tx, withTenant } from "./client.ts";
 import type { JobHandler } from "./jobs.ts";
 import { type Actor, NOBODY, retryOnRace } from "./ledger.ts";
 import { saveShipments, type ShipmentInput } from "./shipments.ts";
+import { emit } from "./webhooks.ts";
 
 export const IMPORT_STATUSES = ["receiving", "queued", "running", "succeeded", "failed"] as const;
 
@@ -95,11 +96,12 @@ export const failImport = (
 ): Promise<void> =>
   withTenant(pool, tenantId, async (tx) => {
     await tx.query("DELETE FROM import_rows WHERE import_id = $1", [id]);
-    await tx.query(
+    const { rowCount } = await tx.query(
       `UPDATE imports SET status = 'failed', error = $2, finished_at = now()
-        WHERE id = $1 AND status <> 'succeeded'`,
+        WHERE id = $1 AND status NOT IN ('succeeded', 'failed')`,
       [id, reason],
     );
+    if (rowCount) await emit(tx, "import.finished", { id, status: "failed" });
   });
 
 export const readImport = (pool: Pool, tenantId: string, id: string): Promise<Import | null> =>
@@ -217,5 +219,7 @@ async function importBatch(
       errors.length,
     ],
   );
-  return done ? "done" : "more";
+  if (!done) return "more";
+  await emit(tx, "import.finished", { id, status: "succeeded" });
+  return "done";
 }

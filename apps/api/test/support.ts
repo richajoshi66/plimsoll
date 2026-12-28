@@ -1,3 +1,5 @@
+import { randomBytes } from "node:crypto";
+
 import { createUser, type Role } from "@plimsoll/db";
 
 import { newTenant, pools } from "../../../packages/db/test/support/db.ts";
@@ -8,7 +10,8 @@ export { admin, owner, pool };
 
 /** Everything the API logged in this test file. */
 export const logged: Record<string, unknown>[] = [];
-export const api = createApp({ pool, log: (event) => logged.push(event) });
+export const webhookKey = randomBytes(32);
+export const api = createApp({ pool, webhookKey, log: (event) => logged.push(event) });
 
 export const PASSWORD = "correct horse battery";
 

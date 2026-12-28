@@ -16,6 +16,7 @@ import {
   tenantFamily,
   type Work,
 } from "./ledger.ts";
+import { emit } from "./webhooks.ts";
 
 export const RUN_STATUSES = ["queued", "running", "succeeded", "failed"] as const;
 
@@ -96,12 +97,13 @@ export const calcRunJob = (chunk = 2000): JobHandler => ({
   giveUp: (pool, tenantId, id) =>
     withTenant(pool, tenantId, async (tx) => {
       await tx.query("DELETE FROM calc_results WHERE run_id = $1", [id]);
-      await tx.query(
+      const { rowCount } = await tx.query(
         `UPDATE calc_runs SET status = 'failed', finished_at = now(),
                 error = 'the calculation failed repeatedly and nothing was published'
           WHERE id = $1 AND status <> 'succeeded'`,
         [id],
       );
+      if (rowCount) await emit(tx, "calc_run.finished", { id, status: "failed" });
     }),
 });
 
@@ -189,6 +191,7 @@ async function publishRun(tx: Tx, id: string, run: RunRow): Promise<"more" | "do
                 WHERE run_id = $1 AND entry IS NOT NULL AND NOT ${STALE} OFFSET 0) x`,
       [id, seq],
     );
+    await emit(tx, "publication.created", { seq, reason: "recalculation", legs: changed });
   }
   await tx.query("DELETE FROM calc_results WHERE run_id = $1", [id]);
 
@@ -204,5 +207,7 @@ async function publishRun(tx: Tx, id: string, run: RunRow): Promise<"more" | "do
       WHERE id = $1`,
     [id, changed, seq, runHash, again],
   );
-  return again ? "more" : "done";
+  if (again) return "more";
+  await emit(tx, "calc_run.finished", { id, status: "succeeded" });
+  return "done";
 }

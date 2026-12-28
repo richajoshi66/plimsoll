@@ -12,7 +12,17 @@ import {
 } from "../../../packages/db/test/support/db.ts";
 import { createApp, document } from "../src/app.ts";
 import { HANDLERS } from "../src/jobs.ts";
-import { api, logged, newClient, owner, PASSWORD, pool, read, send } from "./support.ts";
+import {
+  api,
+  logged,
+  newClient,
+  owner,
+  PASSWORD,
+  pool,
+  read,
+  send,
+  webhookKey,
+} from "./support.ts";
 
 type ErrorBody = { error: { code: string; requestId: string; issues?: { path: string }[] } };
 const code = async (response: Response): Promise<string> =>
@@ -132,6 +142,7 @@ describe("requests", () => {
     const events: Record<string, unknown>[] = [];
     const down = createApp({
       pool: createPool("postgres://plimsoll_app@127.0.0.1:1/none"),
+      webhookKey,
       log: (event) => events.push(event),
     });
     const response = await down.request("/v1/health");

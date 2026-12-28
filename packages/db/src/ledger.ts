@@ -10,6 +10,7 @@ import pg from "pg";
 
 import { one, type Tx } from "./client.ts";
 import { currentFactorSets, readFactors } from "./factors.ts";
+import { emit } from "./webhooks.ts";
 
 /** A leg to calculate, with the entry that stands for it now. */
 export interface Work {
@@ -154,6 +155,7 @@ export async function calculateAndPublish(
        FROM jsonb_populate_recordset(NULL::ledger_entries, $2::jsonb)`,
     [seq, JSON.stringify(entries)],
   );
+  await emit(tx, "publication.created", { seq, reason, legs: entries.length });
   return { seq, ...summary };
 }
 

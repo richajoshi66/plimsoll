@@ -5,6 +5,7 @@ import {
   assertIsolatedRole,
   createDatabase,
   createImport,
+  createWebhook,
   emissions,
   lineage,
   migrate,
@@ -80,8 +81,15 @@ describe("row-level security", () => {
       tx.query(`INSERT INTO import_errors (tenant_id, import_id, n, line, message)
                 SELECT tenant_id, id, 1, 2, 'x' FROM imports`),
     );
+    const events = ["publication.created"] as const;
+    await createWebhook(app, a.tenant, { url: "https://example.invalid", events }, null);
+    await saveShipment(app, a.tenant, shipment({ origin: "Bremen" }));
+    await withTenant(app, a.tenant, (tx) =>
+      tx.query(`INSERT INTO webhook_attempts (tenant_id, delivery_id, n, ms)
+                SELECT tenant_id, id, 1, 0 FROM webhook_deliveries`),
+    );
     const tables = await tenantTables();
-    expect(tables.length).toBeGreaterThanOrEqual(8);
+    expect(tables.length).toBeGreaterThanOrEqual(16);
     for (const table of tables) {
       const count = `SELECT count(*)::integer AS n FROM ${table} WHERE tenant_id = $1`;
       const seenBy = async (tenant: string): Promise<number | undefined> =>

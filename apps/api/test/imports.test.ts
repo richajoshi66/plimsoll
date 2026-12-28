@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { createApp } from "../src/app.ts";
 import { COLUMNS } from "../src/imports/csv.ts";
 import { HANDLERS } from "../src/jobs.ts";
-import { api, type Client, newClient, pool, read } from "./support.ts";
+import { api, type Client, newClient, pool, read, webhookKey } from "./support.ts";
 
 type Row = Partial<Record<(typeof COLUMNS)[number], string>>;
 const row = (over: Row = {}): Row => ({
@@ -225,7 +225,7 @@ describe("a file that cannot be used", () => {
 
   it("is refused when it is too large, even if it does not say so beforehand", async () => {
     const client = await newClient();
-    const small = createApp({ pool, log: () => undefined, maxImportBytes: 1000 });
+    const small = createApp({ pool, webhookKey, log: () => undefined, maxImportBytes: 1000 });
     const rows = Array.from({ length: 50 }, (_, i) => row({ shipment_ref: `S-${i}` }));
     const response = await upload(client, csv(rows), small);
     expect(response.status).toBe(400);

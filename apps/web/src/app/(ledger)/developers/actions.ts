@@ -21,7 +21,32 @@ export async function createKey(
 }
 
 export async function revokeKey(id: string): Promise<void> {
-  const revoked = await send("DELETE", `/v1/api-keys/${encodeURIComponent(id)}`);
-  if (!revoked.ok) throw new Error(revoked.message);
+  await act("DELETE", `/v1/api-keys/${encodeURIComponent(id)}`);
+}
+
+export async function createWebhook(
+  _previous: Sent<Schemas["CreatedWebhook"]> | null,
+  form: FormData,
+): Promise<Sent<Schemas["CreatedWebhook"]>> {
+  const events = form.getAll("events");
+  if (events.length === 0) return { ok: false, message: "Choose at least one event." };
+  const url = form.get("url");
+  const created = await send<Schemas["CreatedWebhook"]>("POST", "/v1/webhooks", { url, events });
   refresh();
+  return created;
+}
+
+async function act(method: "POST" | "DELETE", path: string): Promise<void> {
+  const done = await send(method, path);
+  if (!done.ok) throw new Error(done.message);
+  refresh();
+}
+export async function removeWebhook(id: string): Promise<void> {
+  await act("DELETE", `/v1/webhooks/${encodeURIComponent(id)}`);
+}
+export async function testWebhook(id: string): Promise<void> {
+  await act("POST", `/v1/webhooks/${encodeURIComponent(id)}/test`);
+}
+export async function replayDelivery(id: string): Promise<void> {
+  await act("POST", `/v1/webhook-deliveries/${encodeURIComponent(id)}/replay`);
 }

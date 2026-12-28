@@ -80,8 +80,8 @@ describe("the queue", () => {
       await enqueue(app, tenant);
       const first = await app.connect();
       await first.query("BEGIN");
-      expect((await first.query("SELECT * FROM claim_job('60s')")).rowCount).toBe(1);
-      const second = app.query("SELECT * FROM claim_job('60s')");
+      expect((await first.query("SELECT * FROM claim_job('60s', '{test}')")).rowCount).toBe(1);
+      const second = app.query("SELECT * FROM claim_job('60s', '{test}')");
       const answer = await Promise.race([
         second.then((result) => result.rowCount),
         new Promise((resolve) => setTimeout(resolve, 2000, "still waiting")),
@@ -149,7 +149,7 @@ describe("the queue", () => {
     withQueue(async ({ owner, app, tenant }) => {
       await enqueue(app, tenant);
       for (let i = 0; i < 5; i += 1) {
-        await app.query("SELECT * FROM claim_job('0')"); // claimed, and never heard of again
+        await app.query("SELECT * FROM claim_job('0', '{test}')"); // claimed, and never heard of again
       }
       let gaveUp = 0;
       const handlers = handler(
@@ -196,8 +196,8 @@ describe("the queue", () => {
       expect([steps, await waiting(owner)]).toEqual([1, 1]);
     }));
 
-  it("is left in peace when it cannot be reached, and by unknown kinds of job", () =>
-    withQueue(async ({ app, tenant }) => {
+  it("is left in peace when it cannot be reached", () =>
+    withQueue(async () => {
       const away = createPool("postgres://plimsoll_app@127.0.0.1:1/none");
       const stop = new AbortController();
       const messages: unknown[] = [];
@@ -207,9 +207,31 @@ describe("the queue", () => {
       };
       await runWorker({ pool: away, handlers: {}, log, idleMs: 1 }, stop.signal);
       expect(messages).toEqual(Array(2).fill("worker cannot reach the queue"));
-      await enqueue(app, tenant, "unknown");
-      await runNextJob({ pool: app, handlers: {}, log, maxAttempts: 1 });
-      expect(messages.at(-1)).toBe("job given up");
+    }));
+
+  it("leaves a kind that a worker does not know to one that does", () =>
+    withQueue(async ({ owner, app, tenant }) => {
+      await enqueue(app, tenant, "newer");
+      const handlers = handler(() => Promise.resolve("done"));
+      expect(await runNextJob({ pool: app, handlers, ...quiet })).toBe(false);
+      expect(await waiting(owner)).toBe(1);
+      const newer = { newer: handlers.test };
+      expect(await runNextJob({ pool: app, handlers: newer, ...quiet })).toBe(true);
+    }));
+
+  it("comes back to a step that has to wait, however often, without counting it as a failure", () =>
+    withQueue(async ({ owner, app, tenant }) => {
+      await enqueue(app, tenant);
+      let steps = 0;
+      const handlers = handler(() => {
+        steps += 1;
+        return Promise.resolve(steps < 9 ? { againInSeconds: 60 } : "done");
+      });
+      while (await runNextJob({ pool: app, handlers, ...quiet, maxAttempts: 2 })) {
+        expect(await runNextJob({ pool: app, handlers, ...quiet })).toBe(false);
+        await owner.query("UPDATE jobs SET run_at = now()");
+      }
+      expect(steps).toBe(9);
     }));
 });
 

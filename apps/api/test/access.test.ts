@@ -4,7 +4,17 @@ import { describe, expect, it } from "vitest";
 
 import { shipment } from "../../../packages/db/test/support/db.ts";
 import { createApp } from "../src/app.ts";
-import { type Client, logged, newClient, owner, PASSWORD, pool, read, send } from "./support.ts";
+import {
+  type Client,
+  logged,
+  newClient,
+  owner,
+  PASSWORD,
+  pool,
+  read,
+  send,
+  webhookKey,
+} from "./support.ts";
 
 const keyOf = async (client: Client, ...scopes: Scope[]): Promise<string> => {
   const response = await client.call("POST", "/v1/api-keys", { name: "Robot", scopes });
@@ -59,6 +69,7 @@ describe("limits", () => {
   it("count per person and per key, and say when to come back", async () => {
     const api = createApp({
       pool,
+      webhookKey,
       log: () => undefined,
       limits: { requests: tight, signIn: tight },
     });
@@ -79,6 +90,7 @@ describe("limits", () => {
   it("stop guessing at a password, and do not say whether the address exists", async () => {
     const api = createApp({
       pool,
+      webhookKey,
       log: () => undefined,
       limits: { requests: tight, signIn: tight },
     });

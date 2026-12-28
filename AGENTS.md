@@ -28,10 +28,12 @@ packages/db/               # PostgreSQL 18: schema, writing and reading the ledg
 ├── src/calc-runs.ts       # recalculation: calculated in chunks, published at once
 ├── src/imports.ts        # staged rows to shipments, in batches
 ├── src/reports.ts         # totals, changes and lineage, pinned to a publication number
+├── src/webhooks.ts        # events, written with the change; their delivery
 ├── src/browse.ts          # the shipments behind a total, and the history
 └── scripts/dev-db.ts      # the project's own local cluster, in .data/pg
 apps/api/                  # Hono API; openapi.json is generated from src/schemas.ts and the routes
 ├── src/access.ts          # sessions, keys, scopes and limits
+├── src/webhooks.ts        # signing, and sending to public addresses only
 ├── scripts/demo.ts        # the demonstration ledger: invented shipments, published factors
 └── test/isolation.test.ts # every operation in the document, tried by the wrong people
 packages/ui/               # the design system: tokens.css, styles.css, a dozen components
@@ -74,8 +76,10 @@ scripts/architecture.test.ts  # the canaries: one deliberately bad snippet per r
 | 23 | A missing total is said and explained, never drawn or shown as a number | `packages/ui/test/load-line-shape.test.ts`, `apps/web/e2e/ledger.spec.ts` |
 | 24 | The moment being read is in the address and stays there while drilling down | `apps/web/e2e/ledger.spec.ts` |
 | 25 | Every page passes axe in light and dark and does not scroll sideways on a phone | `apps/web/e2e/quality.spec.ts` |
-| 26 | An API key opens exactly the operations that name its scope in the document, and never key management | `apps/api/test/isolation.test.ts` |
+| 26 | An API key opens exactly the operations that name its scope in the document, and never the management of keys or webhooks | `apps/api/test/isolation.test.ts` |
 | 27 | Requests and sign-in attempts are limited, also when they come at the same moment | `packages/db/test/api-access.test.ts`, `apps/api/test/access.test.ts` |
+| 28 | An event exists exactly when its change was committed, and is retried under the same id | `packages/db/test/webhooks.test.ts` |
+| 29 | Requests to addresses from customers reach the public internet only | `apps/api/test/webhooks.test.ts` |
 
 ## Practice
 

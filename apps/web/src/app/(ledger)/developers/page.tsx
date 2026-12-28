@@ -6,6 +6,7 @@ import { day, moment } from "../../../lib/format.ts";
 import { SCOPES } from "../../../lib/words.ts";
 import { revokeKey } from "./actions.ts";
 import { KeyForm } from "./key-form.tsx";
+import { Webhooks } from "./webhooks.tsx";
 
 export const metadata: Metadata = { title: "Developers" };
 
@@ -85,6 +86,7 @@ export default async function Developers() {
           )}
         </div>
       </Panel>
+      <Webhooks />
     </>
   );
 }

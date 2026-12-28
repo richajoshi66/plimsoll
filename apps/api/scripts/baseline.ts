@@ -21,6 +21,7 @@ import {
   migrate,
   type Pool,
   withTenant,
+  type StepResult,
 } from "@plimsoll/db";
 import type { FactorSet } from "@plimsoll/factors";
 
@@ -136,7 +137,14 @@ try {
   const log = (event: Record<string, unknown>): void => {
     if (event["level"] === "error") errors.push(event);
   };
-  const api = createApp({ pool, log });
+  // The limits are counted, and so cost what they cost, but never reached.
+  const plenty = { burst: 1_000_000, everySeconds: 0.001 };
+  const api = createApp({
+    pool,
+    log,
+    webhookKey: Buffer.alloc(32),
+    limits: { requests: plenty, signIn: plenty },
+  });
   const login = await api.request("/v1/session", {
     method: "POST",
     headers: { "content-type": "application/json" },
@@ -155,10 +163,10 @@ try {
     const handler = HANDLERS[kind];
     if (!handler) throw new Error(kind);
     const steps: number[] = [];
-    let state = "more";
-    while (state === "more") {
+    const states: StepResult[] = [];
+    while ((states.at(-1) ?? "more") === "more") {
       const step = async (): Promise<void> => {
-        state = await handler.step(pool, tenant, id);
+        states.push(await handler.step(pool, tenant, id));
       };
       steps.push(await seconds(step));
     }

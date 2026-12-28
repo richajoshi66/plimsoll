@@ -148,7 +148,7 @@ export async function seedDemo(
   const tenantId = await createTenant(owner, DEMO_TENANT, "uk-ghg");
   await createUser(owner, { ...account, tenantId, role: "admin" });
 
-  const api = createApp({ pool, log: () => undefined });
+  const api = createApp({ pool, log: () => undefined, webhookKey: Buffer.alloc(32) });
   let cookie = "";
   const call = async (path: string, type: string, body: string): Promise<Response> => {
     const headers = { cookie, "content-type": type };
