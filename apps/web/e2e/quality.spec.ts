@@ -10,29 +10,42 @@ const PAGES = [
   "/design",
 ];
 
+// One test per page, so that a slow machine needs more time in total and not more per test.
 for (const colorScheme of ["light", "dark"] as const) {
-  test(`axe finds nothing, ${colorScheme}`, async ({ page, problems }) => {
-    await page.emulateMedia({ colorScheme });
-    await page.goto("/sign-in");
-    await expectAccessible(page);
-    await signIn(page);
-    for (const path of PAGES) {
-      await page.goto(path);
-      await expectAccessible(page);
-    }
-    // One shipment with a number, and the same one before there was a factor for it.
-    await page.goto("/shipments?from=2026-02-01&to=2026-03-01&seq=3");
-    await page.locator("tbody a").first().click();
-    await expect(page.getByText("This leg has no number.").first()).toBeVisible();
-    await expectAccessible(page);
-    await page.getByRole("link", { name: "go to the latest" }).click();
-    await expect(page.getByText("Total for this leg").first()).toBeVisible();
-    await expectAccessible(page);
+  test.describe(`axe finds nothing, ${colorScheme}`, () => {
+    test.use({ colorScheme });
 
-    expect(problems).toEqual([]);
-    await page.goto("/nothing-here");
-    await expectAccessible(page);
-    problems.length = 0; // the browser reports the 404 itself
+    test("/sign-in", async ({ page }) => {
+      await page.goto("/sign-in");
+      await expectAccessible(page);
+    });
+
+    for (const path of PAGES) {
+      test(path, async ({ page }) => {
+        await signIn(page);
+        await page.goto(path);
+        await expectAccessible(page);
+      });
+    }
+
+    test("a shipment before and after there was a factor for it", async ({ page }) => {
+      await signIn(page);
+      await page.goto("/shipments?from=2026-02-01&to=2026-03-01&seq=3");
+      await page.locator("tbody a").first().click();
+      await expect(page.getByText("This leg has no number.").first()).toBeVisible();
+      await expectAccessible(page);
+      await page.getByRole("link", { name: "go to the latest" }).click();
+      await expect(page.getByText("Total for this leg").first()).toBeVisible();
+      await expectAccessible(page);
+    });
+
+    test("an address with nothing behind it", async ({ page, problems }) => {
+      await page.goto("/nothing-here");
+      await expectAccessible(page);
+      // The browser reports the 404 itself; nothing else may be wrong.
+      expect(problems.every((problem) => problem.includes("404"))).toBe(true);
+      problems.length = 0;
+    });
   });
 }
 
