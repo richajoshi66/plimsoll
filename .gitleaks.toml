@@ -1,0 +1,4 @@
+# Gitleaks reads this file from the repository root. It keeps every default rule.
+# Any allowlist added here must name the rule and the path, and be proven with a staged fake key.
+[extend]
+useDefault = true
