@@ -75,6 +75,23 @@ describe("the queue", () => {
       expect([seen.length, new Set(seen).size, await waiting(owner)]).toEqual([12, 12, 0]);
     }));
 
+  it("does not give out, or wait for, a job that is being claimed", () =>
+    withQueue(async ({ app, tenant }) => {
+      await enqueue(app, tenant);
+      const first = await app.connect();
+      await first.query("BEGIN");
+      expect((await first.query("SELECT * FROM claim_job('60s')")).rowCount).toBe(1);
+      const second = app.query("SELECT * FROM claim_job('60s')");
+      const answer = await Promise.race([
+        second.then((result) => result.rowCount),
+        new Promise((resolve) => setTimeout(resolve, 2000, "still waiting")),
+      ]);
+      await first.query("COMMIT");
+      first.release();
+      await second;
+      expect(answer).toBe(0);
+    }));
+
   it("tries again after a failure, and gives up once after the last", () =>
     withQueue(async ({ owner, app, tenant }) => {
       await enqueue(app, tenant);
@@ -241,6 +258,23 @@ describe("a recalculation", () => {
       expect(run).toMatchObject({ status: "succeeded", factorSetIds: [`${family}-2025`] });
       // The run was started with the old edition and says so; the mass is the corrected one.
       expect(await total(setup)).toBe("700.000000");
+    }));
+
+  it("publishes the rest when one of its legs was corrected meanwhile, then looks again", () =>
+    withQueue(async (setup) => {
+      const { owner, app, tenant, family } = setup;
+      await fill(setup, 3);
+      await saveShipment(app, tenant, shipment({ externalId: "S-2" }));
+      await correctFactors(owner, family, "0.2");
+      const id = await startCalcRun(app, tenant, YEAR);
+      await job.step(app, tenant, id); // two legs of the first shipment, both with a new number
+      const legs = [leg("0", "50"), leg("1", "10"), leg("2", "10")];
+      await saveShipment(app, tenant, shipment({ legs }));
+      while ((await job.step(app, tenant, id)) === "more");
+      expect(await total(setup)).toBe("1600.000000");
+      const run = await readCalcRun(app, tenant, id);
+      // Only the shipment that was left alone needed the run. The second pass found nothing more.
+      expect(run).toMatchObject({ status: "succeeded", calculated: 4, written: 1 });
     }));
 
   it("reports a failure and publishes nothing", () =>
