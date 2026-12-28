@@ -1,0 +1,205 @@
+/** What the database refuses, tried as the real roles. */
+import { describe, expect, it } from "vitest";
+
+import {
+  assertIsolatedRole,
+  createDatabase,
+  emissions,
+  lineage,
+  migrate,
+  type Pool,
+  saveShipment,
+  withTenant,
+} from "../src/index.ts";
+import { newTenant, pools, shipment, withFreshDatabase } from "./support/db.ts";
+
+const { app, owner, admin } = pools();
+
+/** Tables that hold no tenant's data. A new table must be isolated or be added here on purpose. */
+const SHARED = ["emission_factors", "factor_sets", "schema_migrations"];
+
+describe("the roles", () => {
+  it("under test are the ones that serve requests: no superuser, no bypass, no ownership", async () => {
+    await expect(assertIsolatedRole(app)).resolves.toBeUndefined();
+    const { rows } = await app.query<{ role: string }>("SELECT current_user AS role");
+    expect(rows[0]?.role).toBe("plimsoll_app");
+  });
+
+  it.each([
+    ["owner", owner],
+    ["administrator", admin],
+  ])("the application refuses to run as the %s", async (_name, pool) => {
+    await expect(assertIsolatedRole(pool)).rejects.toThrow("step around row-level security");
+  });
+
+  it("database names are plain", async () => {
+    await expect(createDatabase(admin, "x; DROP")).rejects.toThrow("not a plain database name");
+  });
+});
+
+describe("row-level security", () => {
+  it("is enabled, forced and has a policy on every table with tenant data", async () => {
+    const { rows } = await owner.query<{ name: string; safe: boolean }>(`
+      SELECT relname AS name, relrowsecurity AND relforcerowsecurity AND EXISTS (
+               SELECT 1 FROM pg_policy WHERE polrelid = c.oid) AS safe
+        FROM pg_class c WHERE relnamespace = 'public'::regnamespace AND relkind IN ('r', 'p')
+       ORDER BY 1`);
+    expect(rows.filter((row) => !row.safe).map((row) => row.name)).toEqual(SHARED);
+  });
+
+  const tenantTables = async (): Promise<string[]> => {
+    const { rows } = await owner.query<{ name: string }>(`
+      SELECT table_name AS name FROM information_schema.columns
+       WHERE table_schema = 'public' AND column_name = 'tenant_id'`);
+    return rows.map((row) => row.name);
+  };
+
+  it.each<[string, Pool]>([
+    ["application", app],
+    ["owner", owner],
+  ])("hides every row from the %s of another tenant, and of none", async (_name, pool) => {
+    const a = await newTenant(owner);
+    const b = await newTenant(owner);
+    await saveShipment(app, a.tenant, shipment());
+    const tables = await tenantTables();
+    expect(tables.length).toBeGreaterThanOrEqual(8);
+    for (const table of tables) {
+      const count = `SELECT count(*)::integer AS n FROM ${table} WHERE tenant_id = $1`;
+      const seenBy = async (tenant: string): Promise<number | undefined> =>
+        (await withTenant(pool, tenant, (tx) => tx.query<{ n: number }>(count, [a.tenant]))).rows[0]
+          ?.n;
+      expect(await seenBy(a.tenant), table).toBeGreaterThan(0);
+      expect(await seenBy(b.tenant), table).toBe(0);
+      expect((await pool.query<{ n: number }>(count, [a.tenant])).rows[0]?.n, table).toBe(0);
+    }
+  });
+
+  it("refuses to write a row for another tenant", async () => {
+    const a = await newTenant(owner);
+    const b = await newTenant(owner);
+    const insert = "INSERT INTO shipments (tenant_id, external_id) VALUES ($1, 'x')";
+    await expect(withTenant(app, b.tenant, (tx) => tx.query(insert, [a.tenant]))).rejects.toThrow(
+      "row-level security",
+    );
+  });
+
+  it("does not let a reference cross tenants", async () => {
+    const a = await newTenant(owner);
+    const b = await newTenant(owner);
+    const { id } = await saveShipment(app, a.tenant, shipment());
+    expect(await lineage(app, b.tenant, id)).toBeNull();
+    await expect(
+      withTenant(app, b.tenant, (tx) =>
+        tx.query(
+          "INSERT INTO legs (tenant_id, shipment_id, reference) VALUES (app_tenant(), $1, 'x')",
+          [id],
+        ),
+      ),
+    ).rejects.toThrow("foreign key");
+  });
+
+  it("does not leave a tenant behind on a pooled connection", async () => {
+    const { tenant } = await newTenant(owner);
+    const tx = await app.connect();
+    try {
+      await tx.query("BEGIN");
+      await tx.query("SELECT set_config('app.tenant_id', $1, true)", [tenant]);
+      await tx.query("COMMIT");
+      const { rows } = await tx.query<{ tenant: string | null }>("SELECT app_tenant() AS tenant");
+      expect(rows[0]?.tenant).toBeNull();
+    } finally {
+      tx.release();
+    }
+  });
+});
+
+describe("the ledger is append-only", () => {
+  const APPEND_ONLY = ["ledger_entries", "publications", "leg_revisions", "shipment_revisions"];
+
+  it.each(APPEND_ONLY)("%s cannot be updated or deleted", async (table) => {
+    const { tenant } = await newTenant(owner);
+    await saveShipment(app, tenant, shipment());
+    for (const sql of [`UPDATE ${table} SET tenant_id = tenant_id`, `DELETE FROM ${table}`]) {
+      const run = (pool: Pool): Promise<unknown> => withTenant(pool, tenant, (tx) => tx.query(sql));
+      await expect(run(app), `application: ${sql}`).rejects.toThrow("permission denied");
+      await expect(run(owner), `owner: ${sql}`).rejects.toThrow("append-only");
+    }
+  });
+
+  it("no table of it can be truncated, not even by the owner", async () => {
+    // TRUNCATE locks whole tables before any trigger runs, which can deadlock with other tests.
+    await withFreshDatabase(admin, async (fresh) => {
+      await migrate(fresh);
+      for (const table of APPEND_ONLY) {
+        await expect(app.query(`TRUNCATE ${table}`), table).rejects.toThrow("permission denied");
+        await expect(fresh.query(`TRUNCATE ${table} CASCADE`), table).rejects.toThrow(
+          "append-only",
+        );
+      }
+    });
+  });
+
+  it("the application cannot move the head of the ledger", async () => {
+    const { tenant } = await newTenant(owner);
+    await expect(
+      withTenant(app, tenant, (tx) => tx.query("UPDATE ledger_heads SET seq = 0")),
+    ).rejects.toThrow("permission denied");
+  });
+
+  it("a publication's number, time and transaction are assigned, whatever is supplied", async () => {
+    const { tenant } = await newTenant(owner);
+    const { rows } = await withTenant(app, tenant, (tx) =>
+      tx.query<{ seq: number; recent: boolean; own: boolean }>(
+        `INSERT INTO publications (tenant_id, seq, published_at, txid, reason, method_version,
+                                   factor_set_ids, run_hash)
+         VALUES (app_tenant(), 99, '2001-01-01', '1', 'shipment', 'test', '{}', 'test')
+         RETURNING seq, published_at > now() - interval '1 minute' AS recent,
+                   txid = pg_current_xact_id() AS own`,
+      ),
+    );
+    expect(rows[0]).toEqual({ seq: 1, recent: true, own: true });
+  });
+
+  const copyEntry = (change: string): string => `
+    INSERT INTO ledger_entries
+    SELECT (jsonb_populate_record(e, jsonb_build_object('id', uuidv7()) || ${change})).*
+      FROM ledger_entries e WHERE supersedes_id IS NULL`;
+
+  it("a closed publication takes no more entries", async () => {
+    const { tenant } = await newTenant(owner);
+    await saveShipment(app, tenant, shipment());
+    await saveShipment(app, tenant, shipment({ origin: "Bremen" }));
+    // A leg without entries yet, so that only the closed publication stands in the way.
+    const addToOld = (tx: { query: (sql: string) => Promise<unknown> }): Promise<unknown> =>
+      tx.query(`
+        WITH l AS (INSERT INTO legs (tenant_id, shipment_id, reference)
+                   SELECT tenant_id, id, 'late' FROM shipments RETURNING *),
+             r AS (INSERT INTO leg_revisions (tenant_id, leg_id, shipment_revision_id, position,
+                          mode, category, activity_date, element, element_hash)
+                   SELECT o.tenant_id, l.id, o.shipment_revision_id, 2, o.mode, o.category,
+                          o.activity_date, o.element, o.element_hash
+                     FROM l, (SELECT * FROM leg_revisions LIMIT 1) o RETURNING *)
+        INSERT INTO ledger_entries (tenant_id, leg_id, leg_revision_id, seq, status, method_version,
+                                    refusal_code, refusal_message)
+        SELECT tenant_id, leg_id, id, 1, 'refused', 'test', 'x', 'x' FROM r`);
+    await expect(withTenant(app, tenant, addToOld)).rejects.toThrow("this publication is closed");
+  });
+
+  it.each([
+    ["superseded_once", `jsonb_build_object('seq', 3, 'supersedes_id', e.id)`],
+    ["one_first_entry", `jsonb_build_object('seq', 3)`],
+  ])("history cannot branch: %s", async (constraint, change) => {
+    const { tenant } = await newTenant(owner);
+    await saveShipment(app, tenant, shipment());
+    await saveShipment(app, tenant, shipment({ origin: "Bremen" }));
+    await expect(
+      withTenant(app, tenant, async (tx) => {
+        await tx.query(`INSERT INTO publications
+            (tenant_id, reason, method_version, factor_set_ids, run_hash)
+            VALUES (app_tenant(), 'shipment', 'test', '{}', 'test')`);
+        await tx.query(copyEntry(change));
+      }),
+    ).rejects.toThrow(constraint);
+    expect((await emissions(app, tenant)).seq).toBe(2);
+  });
+});

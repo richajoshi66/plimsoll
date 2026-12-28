@@ -1,4 +1,4 @@
-export { canonicalJson, sha256 } from "./canonical.ts";
+export { type Canonical, canonicalJson, sha256 } from "./canonical.ts";
 export { isIsoDate } from "./dates.ts";
 export { decimal, parseDecimal, toFixedHalfEven } from "./decimal.ts";
 export { selectFactor } from "./factors/select.ts";

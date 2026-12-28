@@ -19,6 +19,12 @@ packages/engine/           # the calculation library: pure, no I/O
 packages/factors/          # bundled factor sets, generated; see its README
 ├── data/                  # one JSON file per publisher and edition
 └── test/vectors/          # golden vectors
+packages/db/               # PostgreSQL 18: schema, writing and reading the ledger
+├── migrations/            # plain SQL, applied once each; never edit one that is on main
+├── src/client.ts          # connections; withTenant wraps all tenant data access
+├── src/ledger.ts          # calculate first, publish last
+├── src/reports.ts         # totals, changes and lineage, pinned to a publication number
+└── scripts/dev-db.ts      # the project's own local cluster, in .data/pg
 tools/                     # Python: extract_factors.py, check_vectors.py
 scripts/architecture.test.ts  # the canaries: one deliberately bad snippet per rule
 ```
@@ -38,6 +44,9 @@ scripts/architecture.test.ts  # the canaries: one deliberately bad snippet per r
 | 9 | Every architecture rule has a canary that keeps failing | `scripts/architecture.test.ts` |
 | 10 | Code is lint-clean, formatted and type-checked; coverage stays at or above 95% | `pr.yml`, each `vitest.config.ts` |
 | 11 | No secrets in any commit, no dependency with a known high-severity vulnerability | gitleaks over the full history and `pnpm audit` in `pr.yml` |
+| 12 | A total at a publication number never changes, whatever is superseded or committed later | `packages/db/test/time-travel.test.ts` |
+| 13 | The ledger is append-only, a closed publication takes no entries, and a leg's history cannot branch | `packages/db/test/guards.test.ts` |
+| 14 | Every table with tenant data has forced row-level security, and the tests run as the application's role | `packages/db/test/guards.test.ts` |
 
 ## Practice
 
@@ -48,4 +57,5 @@ scripts/architecture.test.ts  # the canaries: one deliberately bad snippet per r
 - fast-check 5 is asynchronous: `await fc.assert(...)`, or a failing property goes unnoticed. ESLint `no-floating-promises` enforces it.
 - Never edit `packages/factors/data` by hand. Change `tools/extract_factors.py` and run it; `--check` compares with the sources.
 - Cite the GLEC Framework section beside each rule of the method. Do not copy its tables or examples.
+- Database tests share one database per run. A check that locks whole tables, such as `TRUNCATE`, goes in `withFreshDatabase`, or it can deadlock with another file.
 - When you add a rule that protects a number, break it on purpose once and see a test fail.

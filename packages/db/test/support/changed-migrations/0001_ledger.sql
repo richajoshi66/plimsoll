@@ -1,0 +1,1 @@
+-- Not the real first migration. A test checks that the difference is noticed.
