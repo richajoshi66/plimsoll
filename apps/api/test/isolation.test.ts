@@ -2,23 +2,30 @@
  * Every operation in the OpenAPI document, tried by the wrong people. The list comes from the
  * document, so a new endpoint is covered, or fails here until it is.
  */
-import { createImport } from "@plimsoll/db";
+import { createApiKey, createImport, type Scope, SCOPES } from "@plimsoll/db";
 import { describe, expect, it } from "vitest";
 
 import { leg, shipment } from "../../../packages/db/test/support/db.ts";
 import { document } from "../src/app.ts";
-import { PUBLIC } from "../src/http.ts";
+import { PUBLIC } from "../src/access.ts";
 import { api, newClient, pool, read, send } from "./support.ts";
 
-type Operation = { method: string; path: string; hasBody: boolean };
+type Operation = {
+  method: string;
+  path: string;
+  hasBody: boolean;
+  /** The scopes that open it to an API key. */
+  scopes: string[];
+};
 const METHODS = ["get", "post", "put", "patch", "delete"] as const;
 
 const operations: Operation[] = Object.entries(document(api).paths ?? {}).flatMap(([path, item]) =>
   METHODS.flatMap((method) => {
     const operation = item[method];
-    return operation
-      ? [{ method: method.toUpperCase(), path, hasBody: operation.requestBody !== undefined }]
-      : [];
+    if (!operation) return [];
+    const hasBody = operation.requestBody !== undefined;
+    const scopes = (operation.security ?? []).flatMap((way) => way["apiKey"] ?? []);
+    return [{ method: method.toUpperCase(), path, hasBody, scopes }];
   }),
 );
 const named = operations.map((operation) => [`${operation.method} ${operation.path}`, operation]);
@@ -30,6 +37,7 @@ const BODY: Record<string, unknown> = {
   "POST /v1/shipments": shipment({ legs: [leg("1", "1")] }),
   "POST /v1/imports": "no,columns\n1,2\n",
   "POST /v1/calc-runs": { from: "2025-01-01", to: "2026-01-01" },
+  "POST /v1/api-keys": { name: "test", scopes: ["ledger:read"] },
 };
 
 const MARK = "BELONGS-TO-A";
@@ -41,7 +49,7 @@ const secret = shipment({
 
 describe("without a session", () => {
   it("only the listed operations are public", () => {
-    expect(operations.length).toBeGreaterThanOrEqual(15);
+    expect(operations.length).toBeGreaterThanOrEqual(18);
   });
 
   it.each(named as [string, Operation][])("%s", async (name, { method, path, hasBody }) => {
@@ -61,21 +69,21 @@ describe("with another tenant's session", () => {
   it.each(named as [string, Operation][])(
     "%s shows nothing of tenant A and changes nothing of it",
     async (name, { method, path, hasBody }) => {
-      const [a, b] = await Promise.all([newClient(), newClient("admin")]);
+      const [a, b] = await Promise.all([newClient("admin"), newClient("admin")]);
       const { id } = await read<{ id: string }>(await a.call("POST", "/v1/shipments", secret));
       const run = await read<{ id: string }>(
         await a.call("POST", "/v1/calc-runs", BODY["POST /v1/calc-runs"]),
       );
       const file = await createImport(pool, a.tenant, MARK);
-      const own = path.startsWith("/v1/calc-runs")
-        ? run.id
-        : path.startsWith("/v1/imports")
-          ? file
-          : id;
-      if (path.includes("{")) {
-        // The identifier must be a real one of A's, or the check below would prove nothing.
-        expect((await a.call(method, path.replace(/\{\w+\}/g, own))).status).toBe(200);
-      }
+      const key = await read<{ id: string }>(
+        await a.call("POST", "/v1/api-keys", { name: MARK, scopes: ["ledger:read"] }),
+      );
+      const [, own = id] =
+        [
+          ["/v1/calc-runs", run.id] as const,
+          ["/v1/imports", file] as const,
+          ["/v1/api-keys", key.id] as const,
+        ].find(([start]) => path.startsWith(start)) ?? [];
       const before = await read(await a.call("GET", "/v1/emissions"));
       if (hasBody) expect(BODY, "add a body for this operation").toHaveProperty([name]);
 
@@ -93,6 +101,15 @@ describe("with another tenant's session", () => {
         expect(strip(text)).toBe(strip(await unknown.text()));
       }
       expect(await read(await a.call("GET", "/v1/emissions"))).toEqual(before);
+      if (path.includes("{")) {
+        // Afterwards, because it may delete: the identifier must be a real one of A's that B left
+        // alone, or the check above would prove nothing.
+        const { apiKeys } = await read<{ apiKeys: { revokedAt: string | null }[] }>(
+          await a.call("GET", "/v1/api-keys"),
+        );
+        expect(apiKeys[0]?.revokedAt).toBeNull();
+        expect((await a.call(method, target(own), BODY[name])).status).toBeLessThan(300);
+      }
     },
   );
 
@@ -102,5 +119,39 @@ describe("with another tenant's session", () => {
     const second = await read<{ id: string }>(await b.call("POST", "/v1/shipments", secret));
     expect(second.id).not.toBe(first.id);
     expect((await a.call("GET", `/v1/shipments/${second.id}/lineage`)).status).toBe(404);
+  });
+});
+
+describe("with an API key", () => {
+  it.each(named as [string, Operation][])(
+    "%s opens for the scopes in the document and for no others",
+    async (name, { method, path, hasBody, scopes }) => {
+      if (PUBLIC.has(name)) return;
+      const admin = await newClient("admin");
+      const target = path.replace(/\{\w+\}/g, crypto.randomUUID()) + (QUERY[name] ?? "");
+      const statusWith = async (granted: readonly Scope[]): Promise<number> => {
+        const key = { name: "test", scopes: granted, expiresInDays: null };
+        const { token } = await createApiKey(pool, admin.tenant, key, admin.userId);
+        return (await send(method, target, { token, ...(hasBody && { body: BODY[name] }) })).status;
+      };
+      const others = SCOPES.filter((scope) => !scopes.includes(scope));
+      if (others.length > 0) expect(await statusWith(others)).toBe(403);
+      for (const scope of SCOPES.filter((each) => scopes.includes(each))) {
+        expect([401, 403]).not.toContain(await statusWith([scope]));
+      }
+    },
+  );
+
+  it("nobody can manage keys, whatever the scopes", () => {
+    const closed = operations.filter(
+      (o) => o.scopes.length === 0 && !PUBLIC.has(`${o.method} ${o.path}`),
+    );
+    expect(closed.map((o) => `${o.method} ${o.path}`).sort()).toEqual([
+      "DELETE /v1/api-keys/{id}",
+      "DELETE /v1/session",
+      "GET /v1/api-keys",
+      "GET /v1/session",
+      "POST /v1/api-keys",
+    ]);
   });
 });

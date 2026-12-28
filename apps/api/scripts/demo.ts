@@ -146,7 +146,7 @@ export async function seedDemo(
     );
   };
   const tenantId = await createTenant(owner, DEMO_TENANT, "uk-ghg");
-  await createUser(owner, { ...account, tenantId, role: "analyst" });
+  await createUser(owner, { ...account, tenantId, role: "admin" });
 
   const api = createApp({ pool, log: () => undefined });
   let cookie = "";

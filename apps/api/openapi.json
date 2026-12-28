@@ -3,7 +3,7 @@
   "info": {
     "title": "Plimsoll",
     "version": "1",
-    "description": "An auditable freight emissions ledger. The method is aligned with ISO 14083 through the GLEC Framework; it is not certified."
+    "description": "An auditable freight emissions ledger. The method is aligned with ISO 14083 through the GLEC Framework; it is not certified. People use a session cookie, programs an API key as a bearer token. Too many requests get status 429 with a Retry-After header in seconds."
   },
   "security": [
     {
@@ -16,6 +16,11 @@
         "type": "apiKey",
         "in": "cookie",
         "name": "__Host-plimsoll"
+      },
+      "apiKey": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "An API key. The scope that an operation needs is listed with it."
       }
     },
     "schemas": {
@@ -95,6 +100,109 @@
         },
         "required": ["email", "password"],
         "additionalProperties": false
+      },
+      "CreatedApiKey": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "token": {
+            "type": "string",
+            "description": "The key. It is shown here and never again"
+          }
+        },
+        "required": ["id", "token"]
+      },
+      "NewApiKey": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "scopes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": ["ledger:read", "shipments:write", "calc-runs:write"]
+            },
+            "minItems": 1,
+            "description": "ledger:read reads everything about shipments and totals; shipments:write sends shipments and files; calc-runs:write recalculates a period"
+          },
+          "expiresInDays": {
+            "type": ["integer", "null"],
+            "minimum": 1,
+            "maximum": 3650,
+            "default": null
+          }
+        },
+        "required": ["name", "scopes"],
+        "additionalProperties": false
+      },
+      "ApiKeyList": {
+        "type": "object",
+        "properties": {
+          "apiKeys": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "prefix": {
+                  "type": "string",
+                  "description": "How the key begins, to recognise it"
+                },
+                "scopes": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": ["ledger:read", "shipments:write", "calc-runs:write"]
+                  },
+                  "minItems": 1,
+                  "description": "ledger:read reads everything about shipments and totals; shipments:write sends shipments and files; calc-runs:write recalculates a period"
+                },
+                "createdAt": {
+                  "type": "string"
+                },
+                "expiresAt": {
+                  "type": ["string", "null"]
+                },
+                "lastUsedAt": {
+                  "type": ["string", "null"],
+                  "description": "To the minute"
+                },
+                "revokedAt": {
+                  "type": ["string", "null"]
+                },
+                "status": {
+                  "type": "string",
+                  "enum": ["active", "expired", "revoked"]
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "prefix",
+                "scopes",
+                "createdAt",
+                "expiresAt",
+                "lastUsedAt",
+                "revokedAt",
+                "status"
+              ]
+            }
+          }
+        },
+        "required": ["apiKeys"]
       },
       "SavedShipment": {
         "type": "object",
@@ -1153,6 +1261,16 @@
                 }
               }
             }
+          },
+          "429": {
+            "description": "Too many attempts for this address",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           }
         }
       },
@@ -1180,8 +1298,120 @@
         }
       }
     },
+    "/v1/api-keys": {
+      "post": {
+        "summary": "Create an API key; the answer shows it once",
+        "requestBody": {
+          "description": "What it is for",
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewApiKey"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedApiKey"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only an administrator may do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "summary": "The API keys, revoked ones included",
+        "responses": {
+          "200": {
+            "description": "Newest first",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiKeyList"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only an administrator may do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/api-keys/{id}": {
+      "delete": {
+        "summary": "Revoke an API key, at once and for good",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Revoked"
+          },
+          "403": {
+            "description": "Only an administrator may do this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/shipments": {
       "post": {
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiKey": ["shipments:write"]
+          }
+        ],
         "summary": "Create or correct a shipment, and calculate it",
         "description": "Send the whole shipment. The same content again changes nothing, so a retry is safe. A leg that is no longer listed is removed from the current totals.",
         "requestBody": {
@@ -1229,6 +1459,14 @@
         }
       },
       "get": {
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiKey": ["ledger:read"]
+          }
+        ],
         "summary": "The shipments behind a total, largest first",
         "description": "With a filter on mode or date, a shipment shows only the legs that match, so the rows add up to the group of the emissions report with the same filter.",
         "parameters": [
@@ -1359,6 +1597,14 @@
     },
     "/v1/publications": {
       "get": {
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiKey": ["ledger:read"]
+          }
+        ],
         "summary": "The ledger's history, newest first",
         "parameters": [
           {
@@ -1401,6 +1647,14 @@
     },
     "/v1/shipments/{id}/lineage": {
       "get": {
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiKey": ["ledger:read"]
+          }
+        ],
         "summary": "Everything behind a shipment's numbers",
         "parameters": [
           {
@@ -1462,6 +1716,14 @@
     },
     "/v1/emissions": {
       "get": {
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiKey": ["ledger:read"]
+          }
+        ],
         "summary": "Totals, now or at an earlier point",
         "parameters": [
           {
@@ -1548,6 +1810,14 @@
     },
     "/v1/emissions/changes": {
       "get": {
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiKey": ["ledger:read"]
+          }
+        ],
         "summary": "What changed between two reports, and why",
         "parameters": [
           {
@@ -1626,6 +1896,14 @@
     },
     "/v1/factor-sets": {
       "get": {
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiKey": ["ledger:read"]
+          }
+        ],
         "summary": "The emission factor sets, with their sources and licences",
         "responses": {
           "200": {
@@ -1643,6 +1921,14 @@
     },
     "/v1/calc-runs": {
       "post": {
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiKey": ["calc-runs:write"]
+          }
+        ],
         "summary": "Recalculate a period with the factor sets in use now",
         "description": "Runs in the background. All changes are published together, so a report sees either none or all of them. Legs whose result is the same get no new entry.",
         "requestBody": {
@@ -1689,6 +1975,17 @@
     },
     "/v1/calc-runs/{id}": {
       "get": {
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiKey": ["ledger:read"]
+          },
+          {
+            "apiKey": ["calc-runs:write"]
+          }
+        ],
         "summary": "Progress and outcome of a recalculation",
         "parameters": [
           {
@@ -1727,6 +2024,14 @@
     },
     "/v1/imports": {
       "post": {
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiKey": ["shipments:write"]
+          }
+        ],
         "summary": "Import shipments from a CSV file",
         "description": "One row per leg, UTF-8, separated by commas, semicolons or tabs. Columns, in any order: shipment_ref, customer_ref, customer_name, origin, destination, leg_ref, mode, category, mass, mass_unit, mass_quality, distance, distance_unit, distance_basis, distance_quality, activity_date. Use the mode \"hub\" for a hub operation and leave its distance columns empty. The import runs in the background. A shipment with a faulty row is rejected as a whole and listed with its lines; the others are saved. Importing the same file again changes nothing.",
         "parameters": [
@@ -1807,6 +2112,17 @@
     },
     "/v1/imports/{id}": {
       "get": {
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiKey": ["ledger:read"]
+          },
+          {
+            "apiKey": ["shipments:write"]
+          }
+        ],
         "summary": "Progress and outcome of an import",
         "parameters": [
           {
@@ -1845,6 +2161,17 @@
     },
     "/v1/imports/{id}/errors": {
       "get": {
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiKey": ["ledger:read"]
+          },
+          {
+            "apiKey": ["shipments:write"]
+          }
+        ],
         "summary": "The rows that were rejected, and why",
         "parameters": [
           {

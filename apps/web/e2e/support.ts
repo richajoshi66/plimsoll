@@ -3,12 +3,35 @@ import { expect, type Page, test as base } from "@playwright/test";
 
 export interface Stack {
   readonly url: string;
+  /** The API itself, as a program would reach it. */
+  readonly api: string;
   readonly email: string;
   readonly password: string;
+  /** The value of a session cookie. */
+  readonly session: string;
 }
 export const stack = (): Stack => JSON.parse(process.env["E2E_STACK"] ?? "{}") as Stack;
 
 export async function signIn(page: Page): Promise<void> {
+  const { session } = stack();
+  // A cookie has no port. This prefix is accepted for a secure address only.
+  const url = "https://localhost";
+  await page.context().addCookies([
+    {
+      name: "__Host-plimsoll",
+      value: session,
+      url,
+      secure: true,
+      httpOnly: true,
+      sameSite: "Lax",
+    },
+  ]);
+  await page.goto("/");
+  await expect(page.getByText("Demo Forwarding (invented data)")).toBeVisible();
+}
+
+/** With the form, for tests that are about signing in or that end their session. */
+export async function signInByHand(page: Page): Promise<void> {
   const { email, password } = stack();
   await page.goto("/sign-in");
   await page.getByLabel("Email").fill(email);

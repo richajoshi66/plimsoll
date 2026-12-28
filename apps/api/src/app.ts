@@ -6,16 +6,9 @@ import { bodyLimit } from "hono/body-limit";
 import { requestId } from "hono/request-id";
 import { secureHeaders } from "hono/secure-headers";
 
-import {
-  type Api,
-  COOKIE,
-  type Env,
-  fail,
-  json,
-  type Log,
-  onError,
-  requireSession,
-} from "./http.ts";
+import { LIMITS, type Limits, requireAccess } from "./access.ts";
+import { type Api, COOKIE, type Env, fail, json, type Log, onError } from "./http.ts";
+import { apiKeyRoutes } from "./routes/api-keys.ts";
 import { calcRunRoutes } from "./routes/calc-runs.ts";
 import { importRoutes } from "./routes/imports.ts";
 import { ledgerRoutes } from "./routes/ledger.ts";
@@ -31,7 +24,8 @@ const DOCUMENT = {
     version: "1",
     description:
       "An auditable freight emissions ledger. The method is aligned with ISO 14083 through the " +
-      "GLEC Framework; it is not certified.",
+      "GLEC Framework; it is not certified. People use a session cookie, programs an API key as a " +
+      "bearer token. Too many requests get status 429 with a Retry-After header in seconds.",
   },
   security: [{ session: [] }],
 };
@@ -40,9 +34,15 @@ export interface AppOptions {
   readonly pool: Pool;
   readonly log: Log;
   readonly maxImportBytes?: number;
+  readonly limits?: Limits;
 }
 
-export function createApp({ pool, log, maxImportBytes = MAX_IMPORT }: AppOptions): Api {
+export function createApp({
+  pool,
+  log,
+  maxImportBytes = MAX_IMPORT,
+  limits = LIMITS,
+}: AppOptions): Api {
   const api: Api = new OpenAPIHono<Env>({
     defaultHook: (result, c) => {
       if (result.success) return undefined;
@@ -78,13 +78,21 @@ export function createApp({ pool, log, maxImportBytes = MAX_IMPORT }: AppOptions
   const limitBody: MiddlewareHandler<Env> = (c, next) =>
     c.req.path === "/v1/imports" ? next() : limit(c, next);
   api.use("*", limitBody);
-  api.use("*", requireSession(pool));
+  api.use(
+    "*",
+    requireAccess(pool, limits, () => document(api)),
+  );
   api.onError(onError(log));
 
   api.openAPIRegistry.registerComponent("securitySchemes", "session", {
     type: "apiKey",
     in: "cookie",
     name: COOKIE,
+  });
+  api.openAPIRegistry.registerComponent("securitySchemes", "apiKey", {
+    type: "http",
+    scheme: "bearer",
+    description: "An API key. The scope that an operation needs is listed with it.",
   });
   api.openapi(
     createRoute({
@@ -99,7 +107,8 @@ export function createApp({ pool, log, maxImportBytes = MAX_IMPORT }: AppOptions
       return c.json({ status: "ok" as const }, 200);
     },
   );
-  sessionRoutes(api, pool);
+  sessionRoutes(api, pool, limits.signIn);
+  apiKeyRoutes(api, pool);
   ledgerRoutes(api, pool);
   calcRunRoutes(api, pool);
   importRoutes(api, pool, maxImportBytes);

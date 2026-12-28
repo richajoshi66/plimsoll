@@ -50,6 +50,49 @@ export const Field = ({
   </div>
 );
 
+export const Select = ({
+  label,
+  id,
+  options,
+  ...props
+}: {
+  readonly label: string;
+  readonly id: string;
+  readonly options: readonly (readonly [value: string, name: string])[];
+} & Omit<ComponentProps<"select">, "id" | "children">) => (
+  <div className="field">
+    <label htmlFor={id}>{label}</label>
+    <select id={id} {...props}>
+      {options.map(([value, name]) => (
+        <option key={value} value={value}>
+          {name}
+        </option>
+      ))}
+    </select>
+  </div>
+);
+
+/** Several of these answer one question, which is the legend. */
+export const Choices = ({
+  legend,
+  name,
+  options,
+}: {
+  readonly legend: string;
+  readonly name: string;
+  readonly options: readonly (readonly [value: string, name: string])[];
+}) => (
+  <fieldset className="choices">
+    <legend>{legend}</legend>
+    {options.map(([value, text]) => (
+      <label key={value}>
+        <input type="checkbox" name={name} value={value} />
+        {text}
+      </label>
+    ))}
+  </fieldset>
+);
+
 /** One number with its name. Several of them go in one `<dl>`. */
 export const Figure = ({
   name,

@@ -1,11 +1,13 @@
 import {
   Bar,
   Button,
+  Choices,
   Field,
   Figure,
   Notice,
   Panel,
   PlimsollMark,
+  Select,
   Sign,
   Table,
   Tabs,
@@ -90,6 +92,22 @@ export default function Design() {
         <div className="stack">
           <h2 id="controls">Controls</h2>
           <Field label="Field" id="example" defaultValue="Text" />
+          <Select
+            label="Select"
+            id="example-select"
+            options={[
+              ["1", "One"],
+              ["2", "Another"],
+            ]}
+          />
+          <Choices
+            legend="Choices"
+            name="example-choices"
+            options={[
+              ["a", "This"],
+              ["b", "And this"],
+            ]}
+          />
           <p className="row">
             <Button>Main action</Button> <Button quiet>Other action</Button>{" "}
             <Button disabled>Not now</Button>

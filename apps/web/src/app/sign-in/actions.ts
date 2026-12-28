@@ -15,6 +15,9 @@ export async function signIn(_previous: string | null, form: FormData): Promise<
   if (response.status === 401 || response.status === 400) {
     return "That email address and password do not match an account.";
   }
+  if (response.status === 429) {
+    return "There were too many attempts for this address. Wait a minute, then try again.";
+  }
   const token = response.headers
     .getSetCookie()
     .map((line) => line.split(";")[0] ?? "")

@@ -7,7 +7,7 @@ import { session } from "../../lib/api.ts";
 import { signOut } from "../sign-in/actions.ts";
 
 export default async function LedgerLayout({ children }: { readonly children: ReactNode }) {
-  const { tenantName, email } = await session();
+  const { tenantName, email, role } = await session();
   return (
     <>
       <a className="skip" href="#main">
@@ -20,7 +20,7 @@ export default async function LedgerLayout({ children }: { readonly children: Re
             Plimsoll
           </Link>
           <Suspense>
-            <Navigation />
+            <Navigation isAdmin={role === "admin"} />
           </Suspense>
           <div className="who">
             <strong className="small">{tenantName}</strong>

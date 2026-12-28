@@ -10,7 +10,9 @@ import {
 import { one, type Pool, transaction, type Tx, withTenant } from "./client.ts";
 import { LedgerError } from "./errors.ts";
 import {
+  type Actor,
   calculateAndPublish,
+  NOBODY,
   type Published,
   type PublishOptions,
   retryOnRace,
@@ -62,7 +64,7 @@ export const saveShipment = (
   pool: Pool,
   tenantId: string,
   input: ShipmentInput,
-  actor: string | null = null,
+  actor: Actor = NOBODY,
 ): Promise<SavedShipment> =>
   retryOnRace(() =>
     withTenant(pool, tenantId, async (tx) => {
@@ -140,7 +142,11 @@ export async function saveShipments(
 
   const work = await readWork(tx, [...revised.values()]);
   const family = await tenantFamily(tx);
-  const published = await calculateAndPublish(tx, work, { family, reason, actor: actor ?? null });
+  const published = await calculateAndPublish(tx, work, {
+    family,
+    reason,
+    ...(actor && { actor }),
+  });
   return { shipments, published: { ...published, unchanged: published.unchanged + same } };
 }
 

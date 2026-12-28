@@ -28,6 +28,8 @@ Every line below is enforced by a test or check that runs in CI.
 - **An append-only ledger.** The database refuses updates and deletes, also from the role that owns the tables. Refusals and removals are entries too.
 - **Tenants kept apart by the database**, with forced row-level security tested as the application's own role ([ADR 6](docs/adr/0006-isolate-tenants-in-the-database.md)).
 - **An API with a contract** ([openapi.json](apps/api/openapi.json)): sign in, send shipments, and read totals, the shipments behind them, changes and lineage, now or as of an earlier moment. A test suite built from the contract tries every operation without a session and as another tenant ([ADR 8](docs/adr/0008-sessions-in-the-database.md)).
+- **API keys that open only what they name.** Each operation in the contract lists the scopes that open it, and the API enforces that list. Tests try every operation with the wrong scopes. The ledger records which key published an entry ([ADR 14](docs/adr/0014-api-keys-and-rate-limits.md)).
+- **Rate limits** for each person, each key and each address that signs in, also when the requests come at the same moment.
 - **Recalculation in the background.** It survives a crash of its worker, and its changes appear together or not at all ([ADR 9](docs/adr/0009-queue-jobs-in-postgresql.md)).
 - **CSV imports that can be repeated.** The file is read as a stream. A shipment with a faulty row is rejected as a whole and listed by line and column; the others are saved. Importing the file again changes nothing ([ADR 10](docs/adr/0010-stage-imports-in-the-database.md)).
 - **A web app in which every number leads to its source**: from the total to a customer, lane, mode or month, to the shipments behind it, to the written-out calculation with the publisher's row. Tests in a real browser follow that path and multiply the numbers again.
@@ -69,7 +71,7 @@ pnpm e2e     # builds the web app and tests it in the installed Microsoft Edge
 
 - An overall intensity mixes planned and driven distances when the shipments do. The page says so; it does not separate them.
 - The ledger is append-only for the application. The owner of the database can still switch its triggers off, and the demonstration data does so to set its publication times back.
-- Sign-in attempts are not rate limited yet, so the API should not face the internet.
+- Sign-in attempts are limited per email address, not per network address. A deployment has to add that at its edge.
 - Publishing a correction of 100,000 legs locks the ledger for 21 to 25 seconds, and new shipments wait. [Performance](docs/performance/README.md) lists this and one other missed target.
 - The bundled factors are national averages, so every result that uses them is graded `default`, the lowest of the three data-quality grades.
 - There are no bundled factors for hubs, inland waterways, or electric and plug-in vans. Those legs are refused unless a user supplies a factor.
