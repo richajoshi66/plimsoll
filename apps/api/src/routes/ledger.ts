@@ -27,6 +27,7 @@ export function ledgerRoutes(api: Api, pool: Pool): void {
     createRoute({
       method: "post",
       path: "/shipments",
+      operationId: "saveShipment",
       ...needs("shipments:write"),
       summary: "Create or correct a shipment, and calculate it",
       description:
@@ -50,6 +51,7 @@ export function ledgerRoutes(api: Api, pool: Pool): void {
     createRoute({
       method: "get",
       path: "/shipments",
+      operationId: "listShipments",
       ...needs("ledger:read"),
       summary: "The shipments behind a total, largest first",
       description:
@@ -78,6 +80,7 @@ export function ledgerRoutes(api: Api, pool: Pool): void {
     createRoute({
       method: "get",
       path: "/publications",
+      operationId: "listPublications",
       ...needs("ledger:read"),
       summary: "The ledger's history, newest first",
       request: { query: schema.PublicationsQuery },
@@ -99,6 +102,7 @@ export function ledgerRoutes(api: Api, pool: Pool): void {
     createRoute({
       method: "get",
       path: "/shipments/{id}/lineage",
+      operationId: "getLineage",
       ...needs("ledger:read"),
       summary: "Everything behind a shipment's numbers",
       request: { params: z.object({ id: z.uuid() }), query: schema.LineageQuery },
@@ -121,6 +125,7 @@ export function ledgerRoutes(api: Api, pool: Pool): void {
     createRoute({
       method: "get",
       path: "/emissions",
+      operationId: "getEmissions",
       ...needs("ledger:read"),
       summary: "Totals, now or at an earlier point",
       request: { query: schema.EmissionsQuery },
@@ -147,6 +152,7 @@ export function ledgerRoutes(api: Api, pool: Pool): void {
     createRoute({
       method: "get",
       path: "/emissions/changes",
+      operationId: "getChanges",
       ...needs("ledger:read"),
       summary: "What changed between two reports, and why",
       request: { query: schema.ChangesQuery },
@@ -169,6 +175,7 @@ export function ledgerRoutes(api: Api, pool: Pool): void {
     createRoute({
       method: "get",
       path: "/factor-sets",
+      operationId: "listFactorSets",
       ...needs("ledger:read"),
       summary: "The emission factor sets, with their sources and licences",
       responses: { 200: json(schema.FactorSets, "All sets, replaced ones included") },

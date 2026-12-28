@@ -5,6 +5,7 @@
 import { one, type Pool, type Tx, withTenant } from "./client.ts";
 import type { JobHandler } from "./jobs.ts";
 import { type Actor, NOBODY, retryOnRace } from "./ledger.ts";
+import { isoUtc } from "./reports.ts";
 import { saveShipments, type ShipmentInput } from "./shipments.ts";
 import { emit } from "./webhooks.ts";
 
@@ -26,6 +27,7 @@ export type RowReader = (rows: readonly StagedRow[]) => ShipmentInput | readonly
 
 export interface Import {
   readonly id: string;
+  readonly createdAt: string;
   readonly fileName: string;
   readonly status: (typeof IMPORT_STATUSES)[number];
   readonly sha256: string | null;
@@ -104,14 +106,27 @@ export const failImport = (
     if (rowCount) await emit(tx, "import.finished", { id, status: "failed" });
   });
 
-export const readImport = (pool: Pool, tenantId: string, id: string): Promise<Import | null> =>
+const COLUMNS = `id, ${isoUtc("created_at")} AS "createdAt", file_name AS "fileName", status, sha256,
+  ignored_columns AS "ignoredColumns", rows, saved, unchanged, rejected,
+  refused_legs AS "refusedLegs", errors, error`;
+
+/** Newest first. `before` is the id of the last import on the previous page. */
+export const listImports = (
+  pool: Pool,
+  tenantId: string,
+  { before, limit }: { readonly before?: string | undefined; readonly limit: number },
+): Promise<Import[]> =>
   withTenant(pool, tenantId, async (tx) => {
     const { rows } = await tx.query<Import>(
-      `SELECT id, file_name AS "fileName", status, sha256, ignored_columns AS "ignoredColumns",
-              rows, saved, unchanged, rejected, refused_legs AS "refusedLegs", errors, error
-         FROM imports WHERE id = $1`,
-      [id],
+      `SELECT ${COLUMNS} FROM imports WHERE $1::uuid IS NULL OR id < $1 ORDER BY id DESC LIMIT $2`,
+      [before ?? null, limit],
     );
+    return rows;
+  });
+
+export const readImport = (pool: Pool, tenantId: string, id: string): Promise<Import | null> =>
+  withTenant(pool, tenantId, async (tx) => {
+    const { rows } = await tx.query<Import>(`SELECT ${COLUMNS} FROM imports WHERE id = $1`, [id]);
     return rows[0] ?? null;
   });
 

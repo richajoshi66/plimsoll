@@ -1243,12 +1243,32 @@
           "error"
         ]
       },
+      "ImportList": {
+        "type": "object",
+        "properties": {
+          "imports": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Import"
+            }
+          },
+          "next": {
+            "type": ["string", "null"],
+            "format": "uuid",
+            "description": "Send as `before` for more"
+          }
+        },
+        "required": ["imports", "next"]
+      },
       "Import": {
         "type": "object",
         "properties": {
           "id": {
             "type": "string",
             "format": "uuid"
+          },
+          "createdAt": {
+            "type": "string"
           },
           "fileName": {
             "type": "string"
@@ -1293,6 +1313,7 @@
         },
         "required": [
           "id",
+          "createdAt",
           "fileName",
           "status",
           "sha256",
@@ -1344,6 +1365,7 @@
   "paths": {
     "/v1/health": {
       "get": {
+        "operationId": "getHealth",
         "summary": "Whether the API and its database answer",
         "security": [],
         "responses": {
@@ -1369,6 +1391,7 @@
     },
     "/v1/session": {
       "post": {
+        "operationId": "signIn",
         "summary": "Sign in",
         "security": [],
         "requestBody": {
@@ -1416,6 +1439,7 @@
         }
       },
       "get": {
+        "operationId": "getSession",
         "summary": "Who is signed in",
         "responses": {
           "200": {
@@ -1431,6 +1455,7 @@
         }
       },
       "delete": {
+        "operationId": "signOut",
         "summary": "Sign out",
         "responses": {
           "204": {
@@ -1441,6 +1466,7 @@
     },
     "/v1/api-keys": {
       "post": {
+        "operationId": "createApiKey",
         "summary": "Create an API key; the answer shows it once",
         "requestBody": {
           "description": "What it is for",
@@ -1477,6 +1503,7 @@
         }
       },
       "get": {
+        "operationId": "listApiKeys",
         "summary": "The API keys, revoked ones included",
         "responses": {
           "200": {
@@ -1504,6 +1531,7 @@
     },
     "/v1/api-keys/{id}": {
       "delete": {
+        "operationId": "revokeApiKey",
         "summary": "Revoke an API key, at once and for good",
         "parameters": [
           {
@@ -1545,6 +1573,7 @@
     },
     "/v1/webhooks": {
       "post": {
+        "operationId": "createWebhook",
         "summary": "Send events to an address; the answer shows the signing secret once",
         "description": "Messages follow the Standard Webhooks specification: the headers webhook-id, webhook-timestamp and webhook-signature, and a JSON body with type, timestamp and data. A message can arrive more than once and in any order. Its webhook-id stays the same.",
         "requestBody": {
@@ -1592,6 +1621,7 @@
         }
       },
       "get": {
+        "operationId": "listWebhooks",
         "summary": "Where events are sent",
         "responses": {
           "200": {
@@ -1619,6 +1649,7 @@
     },
     "/v1/webhooks/{id}": {
       "delete": {
+        "operationId": "removeWebhook",
         "summary": "Stop sending events to an address",
         "parameters": [
           {
@@ -1660,6 +1691,7 @@
     },
     "/v1/webhooks/{id}/test": {
       "post": {
+        "operationId": "testWebhook",
         "summary": "Send a test event",
         "parameters": [
           {
@@ -1715,6 +1747,7 @@
     },
     "/v1/webhook-deliveries": {
       "get": {
+        "operationId": "listWebhookDeliveries",
         "summary": "What was sent, with every attempt",
         "parameters": [
           {
@@ -1764,6 +1797,7 @@
     },
     "/v1/webhook-deliveries/{id}/replay": {
       "post": {
+        "operationId": "replayWebhookDelivery",
         "summary": "Send the same message again",
         "parameters": [
           {
@@ -1829,6 +1863,7 @@
     },
     "/v1/shipments": {
       "post": {
+        "operationId": "saveShipment",
         "security": [
           {
             "session": []
@@ -1884,6 +1919,7 @@
         }
       },
       "get": {
+        "operationId": "listShipments",
         "security": [
           {
             "session": []
@@ -2022,6 +2058,7 @@
     },
     "/v1/publications": {
       "get": {
+        "operationId": "listPublications",
         "security": [
           {
             "session": []
@@ -2072,6 +2109,7 @@
     },
     "/v1/shipments/{id}/lineage": {
       "get": {
+        "operationId": "getLineage",
         "security": [
           {
             "session": []
@@ -2141,6 +2179,7 @@
     },
     "/v1/emissions": {
       "get": {
+        "operationId": "getEmissions",
         "security": [
           {
             "session": []
@@ -2235,6 +2274,7 @@
     },
     "/v1/emissions/changes": {
       "get": {
+        "operationId": "getChanges",
         "security": [
           {
             "session": []
@@ -2321,6 +2361,7 @@
     },
     "/v1/factor-sets": {
       "get": {
+        "operationId": "listFactorSets",
         "security": [
           {
             "session": []
@@ -2346,6 +2387,7 @@
     },
     "/v1/calc-runs": {
       "post": {
+        "operationId": "startCalcRun",
         "security": [
           {
             "session": []
@@ -2400,6 +2442,7 @@
     },
     "/v1/calc-runs/{id}": {
       "get": {
+        "operationId": "getCalcRun",
         "security": [
           {
             "session": []
@@ -2449,6 +2492,7 @@
     },
     "/v1/imports": {
       "post": {
+        "operationId": "importFile",
         "security": [
           {
             "session": []
@@ -2533,10 +2577,62 @@
             }
           }
         }
+      },
+      "get": {
+        "operationId": "listImports",
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiKey": ["ledger:read"]
+          },
+          {
+            "apiKey": ["shipments:write"]
+          }
+        ],
+        "summary": "The imports, newest first",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "`next` from the previous page"
+            },
+            "required": false,
+            "description": "`next` from the previous page",
+            "name": "before",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportList"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/v1/imports/{id}": {
       "get": {
+        "operationId": "getImport",
         "security": [
           {
             "session": []
@@ -2586,6 +2682,7 @@
     },
     "/v1/imports/{id}/errors": {
       "get": {
+        "operationId": "listImportErrors",
         "security": [
           {
             "session": []

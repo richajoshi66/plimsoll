@@ -28,6 +28,7 @@ export function sessionRoutes(api: Api, pool: Pool, limit: Limit): void {
     createRoute({
       method: "post",
       path: "/session",
+      operationId: "signIn",
       summary: "Sign in",
       security: [],
       request: { body: { ...json(Credentials, "Email and password"), required: true } },
@@ -58,6 +59,7 @@ export function sessionRoutes(api: Api, pool: Pool, limit: Limit): void {
     createRoute({
       method: "get",
       path: "/session",
+      operationId: "getSession",
       summary: "Who is signed in",
       responses: { 200: json(Session, "The session") },
     }),
@@ -68,6 +70,7 @@ export function sessionRoutes(api: Api, pool: Pool, limit: Limit): void {
     createRoute({
       method: "delete",
       path: "/session",
+      operationId: "signOut",
       summary: "Sign out",
       responses: { 204: { description: "Signed out" } },
     }),

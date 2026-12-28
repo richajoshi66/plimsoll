@@ -30,7 +30,7 @@ export default tseslint.config(
       "**/.data",
       "**/.next",
       "**/next-env.d.ts",
-      "**/api-types.ts",
+      "**/generated",
     ],
   },
   js.configs.recommended,
@@ -118,7 +118,11 @@ export default tseslint.config(
     },
   },
   {
-    files: ["apps/web/src/lib/api.ts", "apps/web/src/app/sign-in/actions.ts"],
+    files: [
+      "apps/web/src/lib/api.ts",
+      "apps/web/src/lib/upload.ts",
+      "apps/web/src/app/sign-in/actions.ts",
+    ],
     rules: { "no-restricted-globals": "off" },
   },
   {

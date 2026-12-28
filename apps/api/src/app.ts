@@ -102,6 +102,7 @@ export function createApp({
     createRoute({
       method: "get",
       path: "/health",
+      operationId: "getHealth",
       summary: "Whether the API and its database answer",
       security: [],
       responses: { 200: json(z.object({ status: z.literal("ok") }), "Both answer") },

@@ -6,7 +6,7 @@ An auditable freight emissions ledger: every reported number traces back to its 
 
 Shippers now ask forwarders for the emissions of each shipment, and many answers come from spreadsheets. The totals cannot be traced to their inputs, the factors carry no dates, and when a factor is updated, last year's report changes without anyone noticing. Plimsoll is being built so that a number can always answer two questions: why is it this, and what did it say in March?
 
-**Status: the calculation engine, the ledger, the API, file imports and the web app are built.** Files are imported through the API; there is no import page yet. Nothing is deployed.
+**Status: the calculation engine, the ledger, the API, file imports, the web app, webhooks and the SDK are built.** The SDK is not published to npm. Nothing is deployed.
 
 ![The ledger as it stood on 9 April 2026: 120 of 360 legs had no factor, so there was no total](docs/images/time-travel.png)
 
@@ -29,10 +29,11 @@ Every line below is enforced by a test or check that runs in CI.
 - **Tenants kept apart by the database**, with forced row-level security tested as the application's own role ([ADR 6](docs/adr/0006-isolate-tenants-in-the-database.md)).
 - **An API with a contract** ([openapi.json](apps/api/openapi.json)): sign in, send shipments, and read totals, the shipments behind them, changes and lineage, now or as of an earlier moment. A test suite built from the contract tries every operation without a session and as another tenant ([ADR 8](docs/adr/0008-sessions-in-the-database.md)).
 - **API keys that open only what they name.** Each operation in the contract lists the scopes that open it, and the API enforces that list. Tests try every operation with the wrong scopes. The ledger records which key published an entry ([ADR 14](docs/adr/0014-api-keys-and-rate-limits.md)).
+- **A generated SDK** ([packages/sdk](packages/sdk)) with a method for every operation that a key can open. It waits when it meets a limit and repeats only what is safe to repeat. CI packs it and uses it outside this repository ([ADR 16](docs/adr/0016-generated-sdk.md)).
 - **Signed webhooks.** An event is written in the transaction of the change it reports, retried for about 31 hours and can be replayed. Customers' addresses can reach only the public internet ([ADR 15](docs/adr/0015-webhooks.md)).
 - **Rate limits** for each person, each key and each address that signs in, also when the requests come at the same moment.
 - **Recalculation in the background.** It survives a crash of its worker, and its changes appear together or not at all ([ADR 9](docs/adr/0009-queue-jobs-in-postgresql.md)).
-- **CSV imports that can be repeated.** The file is read as a stream. A shipment with a faulty row is rejected as a whole and listed by line and column; the others are saved. Importing the file again changes nothing ([ADR 10](docs/adr/0010-stage-imports-in-the-database.md)).
+- **CSV imports that can be repeated.** The file is read as a stream. A shipment with a faulty row is rejected as a whole and listed by line and column; the others are saved. The import page follows the progress and lists the rows to correct. Importing the file again changes nothing ([ADR 10](docs/adr/0010-stage-imports-in-the-database.md)).
 - **A web app in which every number leads to its source**: from the total to a customer, lane, mode or month, to the shipments behind it, to the written-out calculation with the publisher's row. Tests in a real browser follow that path and multiply the numbers again.
 - **Time travel with a hand on it.** Moving the line shows what was reported then, and a page explains what changed since, by cause. The moment is part of the address, so a link shows what its sender saw.
 - **Accessible.** axe finds no violations of WCAG 2.2 AA on any page, in light and dark. Automated checks find only part of all problems.
@@ -66,6 +67,20 @@ python tools/check_vectors.py
 
 pnpm dev     # a local database with invented shipments, the API and the web app; prints an account
 pnpm e2e     # builds the web app and tests it in the installed Microsoft Edge
+```
+
+## Use it from a program
+
+An administrator creates a key on the Developers page.
+
+```ts
+import { createClient, pages } from "@plimsoll/sdk";
+
+const plimsoll = createClient({ baseUrl: "http://127.0.0.1:3001", apiKey });
+const { seq, total } = await plimsoll.getEmissions({ group_by: "customer" });
+for await (const page of pages(plimsoll.listShipments, { seq, mode: "sea" }, "after")) {
+  console.log(page.shipments.length);
+}
 ```
 
 ## Limitations

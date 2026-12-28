@@ -4,11 +4,10 @@
  */
 import "server-only";
 
+import type { components, paths } from "@plimsoll/sdk";
 import { cookies } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { cache } from "react";
-
-import type { components, paths } from "./api-types.ts";
 
 export type Schemas = components["schemas"];
 
@@ -88,11 +87,33 @@ export async function send<Body = null>(
     cache: "no-store",
   });
   if (response.status === 401) redirect("/sign-in");
+  return outcomeOf(response);
+}
+
+async function outcomeOf<Body>(response: Response): Promise<Sent<Body>> {
   const answer = response.status === 204 ? null : ((await response.json()) as unknown);
   if (response.ok) return { ok: true, body: answer as Body };
   const { error } = answer as Schemas["Error"];
   const issue = error.issues?.[0];
   return { ok: false, message: issue ? `${issue.path}: ${issue.message}` : error.message };
+}
+
+/** A file of shipments, passed on while it arrives. */
+export async function sendFile(
+  name: string,
+  body: ReadableStream<Uint8Array>,
+): Promise<Sent<{ readonly id: string }>> {
+  const token = (await cookies()).get(COOKIE)?.value ?? "";
+  const url = apiUrl("/v1/imports");
+  url.searchParams.set("file_name", name);
+  const init: RequestInit & { duplex: "half" } = {
+    method: "POST",
+    headers: { cookie: `${COOKIE}=${token}`, "content-type": "text/csv" },
+    body,
+    duplex: "half",
+    cache: "no-store",
+  };
+  return outcomeOf(await fetch(url, init));
 }
 
 /** Once per page, however many parts of it ask. */

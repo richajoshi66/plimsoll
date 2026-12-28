@@ -108,6 +108,9 @@ a {
   max-width: 100%;
   gap: var(--s1);
 }
+.field input[type="file"] {
+  padding: var(--s2) var(--s3);
+}
 .field label {
   font-weight: 600;
 }

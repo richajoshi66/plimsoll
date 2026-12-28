@@ -7,6 +7,7 @@ const PAGES = [
   "/shipments?customer=C-101",
   "/changes?from=3&to=7",
   "/factors",
+  "/imports",
   "/developers",
   "/design",
 ];

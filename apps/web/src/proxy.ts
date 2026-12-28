@@ -22,4 +22,6 @@ export function proxy(request: NextRequest): NextResponse {
   return response;
 }
 
-export const config = { matcher: ["/((?!_next/static|icon.svg).*)"] };
+// Not for uploads: Next.js keeps up to 10 MB of a request in memory when it passes through here,
+// and cuts off the rest.
+export const config = { matcher: ["/((?!_next/static|icon.svg|imports/upload).*)"] };

@@ -50,7 +50,7 @@ const secret = shipment({
 
 describe("without a session", () => {
   it("only the listed operations are public", () => {
-    expect(operations.length).toBeGreaterThanOrEqual(24);
+    expect(operations.length).toBeGreaterThanOrEqual(26);
   });
 
   it.each(named as [string, Operation][])("%s", async (name, { method, path, hasBody }) => {

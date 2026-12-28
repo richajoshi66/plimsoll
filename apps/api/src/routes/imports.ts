@@ -3,6 +3,7 @@ import {
   createImport,
   failImport,
   finishUpload,
+  listImports,
   type Pool,
   readImport,
   readImportErrors,
@@ -19,6 +20,7 @@ export function importRoutes(api: Api, pool: Pool, maxBytes: number): void {
     createRoute({
       method: "post",
       path: "/imports",
+      operationId: "importFile",
       ...needs("shipments:write"),
       summary: "Import shipments from a CSV file",
       description:
@@ -60,11 +62,30 @@ export function importRoutes(api: Api, pool: Pool, maxBytes: number): void {
     },
   );
 
+  api.openapi(
+    createRoute({
+      method: "get",
+      path: "/imports",
+      operationId: "listImports",
+      ...needs("ledger:read", "shipments:write"),
+      summary: "The imports, newest first",
+      request: { query: schema.ImportsQuery },
+      responses: { 200: json(schema.ImportList, "One page") },
+    }),
+    async (c) => {
+      const query = c.req.valid("query");
+      const imports = await listImports(pool, c.get("tenantId"), query);
+      const next = imports.length === query.limit ? (imports.at(-1)?.id ?? null) : null;
+      return c.json({ imports, next } as z.infer<typeof schema.ImportList>, 200);
+    },
+  );
+
   const params = z.object({ id: z.uuid() });
   api.openapi(
     createRoute({
       method: "get",
       path: "/imports/{id}",
+      operationId: "getImport",
       ...needs("ledger:read", "shipments:write"),
       summary: "Progress and outcome of an import",
       request: { params },
@@ -81,6 +102,7 @@ export function importRoutes(api: Api, pool: Pool, maxBytes: number): void {
     createRoute({
       method: "get",
       path: "/imports/{id}/errors",
+      operationId: "listImportErrors",
       ...needs("ledger:read", "shipments:write"),
       summary: "The rows that were rejected, and why",
       request: { params, query: schema.ImportErrorsQuery },
