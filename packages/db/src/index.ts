@@ -1,4 +1,4 @@
-export { createDatabase, createRoles } from "./bootstrap.ts";
+export { createDatabase, createRoles, prepareServer } from "./bootstrap.ts";
 export * from "./api-keys.ts";
 export * from "./auth.ts";
 export * from "./browse.ts";

@@ -9,7 +9,8 @@ export default defineConfig({
     coverage: {
       provider: "v8",
       include: ["src/**/*.ts"],
-      exclude: ["src/server.ts"], // the process itself: environment, port and signals
+      // The processes themselves: environment, port and signals. The built function is tested whole.
+      exclude: ["src/server.ts", "src/function.ts"],
       reporter: ["text-summary", "text"],
       thresholds: { branches: 90, functions: 95, lines: 95, statements: 95 },
     },

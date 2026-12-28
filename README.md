@@ -6,7 +6,7 @@ An auditable freight emissions ledger: every reported number traces back to its 
 
 Shippers now ask forwarders for the emissions of each shipment, and many answers come from spreadsheets. The totals cannot be traced to their inputs, the factors carry no dates, and when a factor is updated, last year's report changes without anyone noticing. Plimsoll is being built so that a number can always answer two questions: why is it this, and what did it say in March?
 
-**Status: the calculation engine, the ledger, the API, file imports, the web app, webhooks and the SDK are built.** The SDK is not published to npm. Nothing is deployed.
+**Status: the calculation engine, the ledger, the API, file imports, the web app, webhooks, the SDK and the infrastructure code are built.** The SDK is not published to npm. Nothing is deployed: the Terraform code, the preview environments and the release script have never run against a real account.
 
 ![The ledger as it stood on 9 April 2026: 120 of 360 legs had no factor, so there was no total](docs/images/time-travel.png)
 
@@ -31,6 +31,8 @@ Every line below is enforced by a test or check that runs in CI.
 - **API keys that open only what they name.** Each operation in the contract lists the scopes that open it, and the API enforces that list. Tests try every operation with the wrong scopes. The ledger records which key published an entry ([ADR 14](docs/adr/0014-api-keys-and-rate-limits.md)).
 - **A generated SDK** ([packages/sdk](packages/sdk)) with a method for every operation that a key can open. It waits when it meets a limit and repeats only what is safe to repeat. CI packs it and uses it outside this repository ([ADR 16](docs/adr/0016-generated-sdk.md)).
 - **Signed webhooks.** An event is written in the transaction of the change it reports, retried for about 31 hours and can be replayed. Customers' addresses can reach only the public internet ([ADR 15](docs/adr/0015-webhooks.md)).
+- **Built to be hosted without a server.** The API builds into one function that works on its queue after each answer, so no process has to poll. A test runs the built file and imports through it ([ADR 17](docs/adr/0017-host-without-a-server.md)).
+- **Infrastructure as code** ([infra](infra/README.md)): Terraform for the database and hosting, validated and planned with mocked providers. This shows what it asks for, not that the providers accept it.
 - **Rate limits** for each person, each key and each address that signs in, also when the requests come at the same moment.
 - **Recalculation in the background.** It survives a crash of its worker, and its changes appear together or not at all ([ADR 9](docs/adr/0009-queue-jobs-in-postgresql.md)).
 - **CSV imports that can be repeated.** The file is read as a stream. A shipment with a faulty row is rejected as a whole and listed by line and column; the others are saved. The import page follows the progress and lists the rows to correct. Importing the file again changes nothing ([ADR 10](docs/adr/0010-stage-imports-in-the-database.md)).
@@ -88,7 +90,8 @@ for await (const page of pages(plimsoll.listShipments, { seq, mode: "sea" }, "af
 - A webhook endpoint that never answers is not switched off, and old deliveries are never deleted.
 - An overall intensity mixes planned and driven distances when the shipments do. The page says so; it does not separate them.
 - The ledger is append-only for the application. The owner of the database can still switch its triggers off, and the demonstration data does so to set its publication times back.
-- Sign-in attempts are limited per email address, not per network address. A deployment has to add that at its edge.
+- The API limits sign-in attempts per email address, so guessing at someone's password also keeps them out for a while. A limit per network address is in the Terraform code, which has never been applied.
+- Hosted as designed, files up to 4 MB can be imported. A webhook retry waits for the next request to the API, at worst for the daily one. A long recalculation continues only while requests arrive.
 - Publishing a correction of 100,000 legs locks the ledger for 21 to 25 seconds, and new shipments wait. [Performance](docs/performance/README.md) lists this and one other missed target.
 - The bundled factors are national averages, so every result that uses them is graded `default`, the lowest of the three data-quality grades.
 - There are no bundled factors for hubs, inland waterways, or electric and plug-in vans. Those legs are refused unless a user supplies a factor.

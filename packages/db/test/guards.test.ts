@@ -1,15 +1,17 @@
 /** What the database refuses, tried as the real roles. */
-import { describe, expect, it } from "vitest";
+import { describe, expect, inject, it } from "vitest";
 
 import {
   assertIsolatedRole,
   createDatabase,
   createImport,
+  createPool,
   createWebhook,
   emissions,
   lineage,
   migrate,
   type Pool,
+  prepareServer,
   saveShipment,
   stageRows,
   withTenant,
@@ -39,6 +41,41 @@ describe("the roles", () => {
 
   it("database names are plain", async () => {
     await expect(createDatabase(admin, "x; DROP")).rejects.toThrow("not a plain database name");
+  });
+});
+
+describe("a hosted server, whose administrator is no superuser", () => {
+  it("gets safe roles and a database that migrates, and can be prepared again", async () => {
+    const suffix = `${process.pid}_${Date.now()}`;
+    const [host, name] = [`plimsoll_test_host_${suffix}`, `plimsoll_test_hosted_${suffix}`];
+    // The attributes that Neon gives its administrator, and every role made outside SQL.
+    await admin.query(`CREATE ROLE ${host} LOGIN CREATEDB CREATEROLE BYPASSRLS`);
+    // Here the roles exist already. On a new server, creating them gives this right.
+    await admin.query(`GRANT plimsoll_owner, plimsoll_app TO ${host} WITH ADMIN TRUE, SET FALSE`);
+    const at = (user: string, database: string): Pool => {
+      const url = new URL(inject("adminUrl"));
+      url.username = user;
+      url.pathname = `/${database}`;
+      return createPool(url.href, 1);
+    };
+    const hosted = at(host, "postgres");
+    const [itsOwner, itsApp] = [at("plimsoll_owner", name), at("plimsoll_app", name)];
+    try {
+      const passwords = { owner: "it's %I quoted", app: "another one" };
+      await prepareServer(hosted, name, passwords);
+      await prepareServer(hosted, name, passwords);
+      expect((await migrate(itsOwner)).length).toBeGreaterThan(0);
+      await expect(assertIsolatedRole(itsApp)).resolves.toBeUndefined();
+      // The mistake this prevents: serving requests as a role that the host made.
+      await expect(assertIsolatedRole(hosted)).rejects.toThrow("step around row-level security");
+    } finally {
+      await Promise.all([hosted, itsOwner, itsApp].map((pool) => pool.end()));
+      await admin.query(`DROP DATABASE IF EXISTS ${name} WITH (FORCE)`);
+      await admin.query("ALTER ROLE plimsoll_owner PASSWORD NULL");
+      await admin.query("ALTER ROLE plimsoll_app PASSWORD NULL");
+      await admin.query(`DROP OWNED BY ${host}`);
+      await admin.query(`DROP ROLE ${host}`);
+    }
   });
 });
 

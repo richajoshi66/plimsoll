@@ -8,6 +8,7 @@
   },
   "scripts": {
     "baseline": "node scripts/baseline.ts",
+    "build": "node scripts/build-function.ts",
     "dev": "node scripts/dev.ts",
     "openapi": "node scripts/openapi.ts",
     "start": "node src/server.ts",
@@ -19,6 +20,7 @@
     "@hono/zod-openapi": "^1.7.2",
     "@plimsoll/db": "workspace:*",
     "@plimsoll/engine": "workspace:*",
+    "@vercel/functions": "4.0.8",
     "csv-parse": "^7.0.3",
     "hono": "^5.0.6",
     "zod": "^4.6.7"
@@ -28,6 +30,7 @@
     "@plimsoll/sdk": "workspace:*",
     "@types/node": "^26.6.12",
     "@vitest/coverage-v8": "^5.1.2",
+    "rolldown": "1.6.0",
     "vitest": "^5.1.2"
   }
 }
