@@ -13,7 +13,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "typecheck": "pnpm -r typecheck && tsc --noEmit -p scripts/tsconfig.json",
-    "test": "pnpm -r test",
+    "test": "pnpm -r --no-bail test",
     "check:architecture": "node --test \"scripts/*.test.ts\"",
     "e2e": "pnpm --filter @plimsoll/web build && pnpm --filter @plimsoll/web e2e"
   },
