@@ -45,6 +45,11 @@ export async function one<T extends object>(
   return rows[0];
 }
 
+/** Throws unless the database answers. */
+export async function ping(pool: Pool): Promise<void> {
+  await pool.query("SELECT 1");
+}
+
 /** The setting ends with the transaction, so a pooled connection cannot carry it to a stranger. */
 export const withTenant = <T>(
   pool: Pool,

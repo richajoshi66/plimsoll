@@ -7,6 +7,7 @@ import {
   createTenant,
   currentFactorSets,
   emissions,
+  factorSets,
   lineage,
   loadFactorSets,
   migrate,
@@ -66,7 +67,7 @@ describe("migrations", () => {
     await createRoles(admin); // again: no effect
     await withFreshDatabase(admin, async (fresh) => {
       const runs = await Promise.all([migrate(fresh), migrate(fresh)]);
-      expect(runs.flat()).toEqual(["0001_ledger.sql"]);
+      expect(runs.flat()).toEqual(["0001_ledger.sql", "0002_auth.sql"]);
     });
   });
 
@@ -249,6 +250,16 @@ describe("changes", () => {
 });
 
 describe("reports", () => {
+  it("list the factor sets, and which are still in use", async () => {
+    const { family } = await newTenant(owner);
+    await correctFactors(owner, family, "0.2");
+    const sets = (await factorSets(app)).filter((set) => set.family === family);
+    expect(sets.map(({ id, current, factors }) => [id, current, factors])).toEqual([
+      [`${family}-2025`, false, 2],
+      [`${family}-2025-r2`, true, 2],
+    ]);
+  });
+
   it("of an empty ledger are zero, with no total claimed", async () => {
     const { tenant } = await newTenant(owner);
     expect(await emissions(app, tenant)).toMatchObject({

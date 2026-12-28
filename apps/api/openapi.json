@@ -1,0 +1,1078 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Plimsoll",
+    "version": "1",
+    "description": "An auditable freight emissions ledger. The method is aligned with ISO 14083 through the GLEC Framework; it is not certified."
+  },
+  "security": [
+    {
+      "session": []
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "session": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "__Host-plimsoll"
+      }
+    },
+    "schemas": {
+      "Session": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "email": {
+            "type": "string"
+          },
+          "tenantId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "role": {
+            "type": "string",
+            "enum": ["admin", "analyst", "auditor"]
+          }
+        },
+        "required": ["userId", "email", "tenantId", "role"]
+      },
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              },
+              "requestId": {
+                "type": "string"
+              },
+              "issues": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "path": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": ["path", "message"]
+                }
+              }
+            },
+            "required": ["code", "message", "requestId"]
+          }
+        },
+        "required": ["error"]
+      },
+      "Credentials": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "maxLength": 200,
+            "format": "email"
+          },
+          "password": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "required": ["email", "password"],
+        "additionalProperties": false
+      },
+      "SavedShipment": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "revision": {
+            "type": "integer"
+          },
+          "seq": {
+            "type": ["integer", "null"],
+            "description": "The publication this made, or null when nothing changed"
+          },
+          "written": {
+            "type": "integer"
+          },
+          "unchanged": {
+            "type": "integer"
+          },
+          "runHash": {
+            "type": ["string", "null"]
+          }
+        },
+        "required": ["id", "revision", "seq", "written", "unchanged", "runHash"]
+      },
+      "ShipmentInput": {
+        "type": "object",
+        "properties": {
+          "externalId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "customer": {
+            "type": "object",
+            "properties": {
+              "externalId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              }
+            },
+            "required": ["externalId", "name"],
+            "additionalProperties": false
+          },
+          "origin": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "destination": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "legs": {
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "enum": ["transport"]
+                    },
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200,
+                      "description": "Your reference, unique within the shipment"
+                    },
+                    "mode": {
+                      "type": "string",
+                      "enum": ["road", "rail", "sea", "air", "inland_waterway"]
+                    },
+                    "category": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200,
+                      "example": "hgv-all-diesel/articulated-over-33t/average-laden"
+                    },
+                    "mass": {
+                      "type": "object",
+                      "properties": {
+                        "value": {
+                          "type": "string",
+                          "pattern": "^\\d{1,9}(\\.\\d{1,6})?$",
+                          "example": "18.5"
+                        },
+                        "unit": {
+                          "type": "string",
+                          "enum": ["kg", "tonne", "short_ton"]
+                        },
+                        "quality": {
+                          "type": "string",
+                          "enum": ["primary", "modelled", "default"]
+                        }
+                      },
+                      "required": ["value", "unit", "quality"],
+                      "additionalProperties": false
+                    },
+                    "distance": {
+                      "type": "object",
+                      "properties": {
+                        "value": {
+                          "type": "string",
+                          "pattern": "^\\d{1,9}(\\.\\d{1,6})?$",
+                          "example": "18.5"
+                        },
+                        "unit": {
+                          "type": "string",
+                          "enum": ["km", "mile"]
+                        },
+                        "basis": {
+                          "type": "string",
+                          "enum": ["sfd", "gcd", "actual"]
+                        },
+                        "quality": {
+                          "type": "string",
+                          "enum": ["primary", "modelled", "default"]
+                        }
+                      },
+                      "required": ["value", "unit", "basis", "quality"],
+                      "additionalProperties": false
+                    },
+                    "activityDate": {
+                      "type": "string",
+                      "format": "date",
+                      "example": "2026-03-01"
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "id",
+                    "mode",
+                    "category",
+                    "mass",
+                    "distance",
+                    "activityDate"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "enum": ["hub"]
+                    },
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    },
+                    "category": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    },
+                    "mass": {
+                      "type": "object",
+                      "properties": {
+                        "value": {
+                          "type": "string",
+                          "pattern": "^\\d{1,9}(\\.\\d{1,6})?$",
+                          "example": "18.5"
+                        },
+                        "unit": {
+                          "type": "string",
+                          "enum": ["kg", "tonne", "short_ton"]
+                        },
+                        "quality": {
+                          "type": "string",
+                          "enum": ["primary", "modelled", "default"]
+                        }
+                      },
+                      "required": ["value", "unit", "quality"],
+                      "additionalProperties": false
+                    },
+                    "activityDate": {
+                      "type": "string",
+                      "format": "date",
+                      "example": "2026-03-01"
+                    }
+                  },
+                  "required": ["kind", "id", "category", "mass", "activityDate"],
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 100
+          }
+        },
+        "required": ["externalId", "customer", "origin", "destination", "legs"],
+        "additionalProperties": false
+      },
+      "Lineage": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "externalId": {
+            "type": "string"
+          },
+          "seq": {
+            "type": "integer"
+          },
+          "customer": {
+            "type": "object",
+            "properties": {
+              "externalId": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": ["externalId", "name"]
+          },
+          "origin": {
+            "type": "string"
+          },
+          "destination": {
+            "type": "string"
+          },
+          "legs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "leg": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "input": {
+                  "type": "object",
+                  "additionalProperties": {}
+                },
+                "tonneKm": {
+                  "type": ["string", "null"]
+                },
+                "distanceAdjustment": {
+                  "type": ["string", "null"]
+                },
+                "ttw": {
+                  "$ref": "#/components/schemas/LineageAmount"
+                },
+                "wtt": {
+                  "$ref": "#/components/schemas/LineageAmount"
+                },
+                "wtwCo2eKg": {
+                  "type": ["string", "null"],
+                  "example": "974.047200",
+                  "description": "Kilograms of CO2e"
+                },
+                "quality": {
+                  "type": ["string", "null"]
+                },
+                "assumptions": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "refusal": {
+                  "type": ["object", "null"],
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": ["code", "message"]
+                },
+                "methodVersion": {
+                  "type": "string"
+                },
+                "inputHash": {
+                  "type": ["string", "null"]
+                },
+                "resultHash": {
+                  "type": ["string", "null"]
+                },
+                "publishedSeq": {
+                  "type": "integer"
+                },
+                "publishedAt": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "leg",
+                "status",
+                "input",
+                "tonneKm",
+                "distanceAdjustment",
+                "ttw",
+                "wtt",
+                "wtwCo2eKg",
+                "quality",
+                "assumptions",
+                "refusal",
+                "methodVersion",
+                "inputHash",
+                "resultHash",
+                "publishedSeq",
+                "publishedAt"
+              ]
+            }
+          }
+        },
+        "required": ["id", "externalId", "seq", "customer", "origin", "destination", "legs"]
+      },
+      "LineageAmount": {
+        "type": ["object", "null"],
+        "properties": {
+          "co2eKg": {
+            "type": "string",
+            "example": "974.047200",
+            "description": "Kilograms of CO2e"
+          },
+          "factor": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "value": {
+                "type": "string"
+              },
+              "unit": {
+                "type": "string"
+              },
+              "validFrom": {
+                "type": "string"
+              },
+              "validTo": {
+                "type": ["string", "null"]
+              },
+              "sourceRef": {
+                "type": "string"
+              },
+              "set": {
+                "type": "object",
+                "additionalProperties": {}
+              }
+            },
+            "required": ["id", "value", "unit", "validFrom", "validTo", "sourceRef", "set"]
+          }
+        },
+        "required": ["co2eKg", "factor"]
+      },
+      "EmissionsReport": {
+        "type": "object",
+        "properties": {
+          "seq": {
+            "type": "integer",
+            "description": "Quote this number to get the same report"
+          },
+          "publishedAt": {
+            "type": ["string", "null"]
+          },
+          "total": {
+            "type": "object",
+            "properties": {
+              "ttwCo2eKg": {
+                "type": "string",
+                "example": "974.047200",
+                "description": "Fuel burnt, over the legs that have a number"
+              },
+              "wtwCo2eKg": {
+                "type": ["string", "null"],
+                "example": "974.047200",
+                "description": "Fuel burnt and produced. Null unless every leg has both"
+              },
+              "tonneKm": {
+                "type": "string"
+              },
+              "legs": {
+                "type": "integer"
+              },
+              "refused": {
+                "type": "integer"
+              },
+              "withoutFuelProduction": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "ttwCo2eKg",
+              "wtwCo2eKg",
+              "tonneKm",
+              "legs",
+              "refused",
+              "withoutFuelProduction"
+            ]
+          },
+          "groups": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "ttwCo2eKg": {
+                  "type": "string",
+                  "example": "974.047200",
+                  "description": "Fuel burnt, over the legs that have a number"
+                },
+                "wtwCo2eKg": {
+                  "type": ["string", "null"],
+                  "example": "974.047200",
+                  "description": "Fuel burnt and produced. Null unless every leg has both"
+                },
+                "tonneKm": {
+                  "type": "string"
+                },
+                "legs": {
+                  "type": "integer"
+                },
+                "refused": {
+                  "type": "integer"
+                },
+                "withoutFuelProduction": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "key",
+                "label",
+                "ttwCo2eKg",
+                "wtwCo2eKg",
+                "tonneKm",
+                "legs",
+                "refused",
+                "withoutFuelProduction"
+              ]
+            }
+          }
+        },
+        "required": ["seq", "publishedAt", "total", "groups"]
+      },
+      "ChangeReport": {
+        "type": "object",
+        "properties": {
+          "fromSeq": {
+            "type": "integer"
+          },
+          "toSeq": {
+            "type": "integer"
+          },
+          "changedLegs": {
+            "type": "integer"
+          },
+          "ttwDeltaKg": {
+            "type": "string",
+            "example": "974.047200",
+            "description": "Kilograms of CO2e"
+          },
+          "changes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "shipmentId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "shipment": {
+                  "type": "string"
+                },
+                "leg": {
+                  "type": "string"
+                },
+                "causes": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "added",
+                      "removed",
+                      "activity_corrected",
+                      "factor_changed",
+                      "method_changed",
+                      "shipment_details_changed"
+                    ]
+                  }
+                },
+                "before": {
+                  "$ref": "#/components/schemas/ChangeSide"
+                },
+                "after": {
+                  "$ref": "#/components/schemas/ChangeSide"
+                },
+                "ttwDeltaKg": {
+                  "type": "string",
+                  "example": "974.047200",
+                  "description": "Kilograms of CO2e"
+                }
+              },
+              "required": [
+                "shipmentId",
+                "shipment",
+                "leg",
+                "causes",
+                "before",
+                "after",
+                "ttwDeltaKg"
+              ]
+            }
+          }
+        },
+        "required": ["fromSeq", "toSeq", "changedLegs", "ttwDeltaKg", "changes"]
+      },
+      "ChangeSide": {
+        "type": ["object", "null"],
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "ttwCo2eKg": {
+            "type": ["string", "null"],
+            "example": "974.047200",
+            "description": "Kilograms of CO2e"
+          },
+          "wttCo2eKg": {
+            "type": ["string", "null"],
+            "example": "974.047200",
+            "description": "Kilograms of CO2e"
+          },
+          "ttwFactorId": {
+            "type": ["string", "null"]
+          },
+          "wttFactorId": {
+            "type": ["string", "null"]
+          },
+          "methodVersion": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "ttwCo2eKg",
+          "wttCo2eKg",
+          "ttwFactorId",
+          "wttFactorId",
+          "methodVersion"
+        ]
+      },
+      "FactorSets": {
+        "type": "object",
+        "properties": {
+          "factorSets": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "family": {
+                  "type": "string"
+                },
+                "current": {
+                  "type": "boolean"
+                },
+                "factors": {
+                  "type": "integer"
+                },
+                "details": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              },
+              "required": ["id", "family", "current", "factors", "details"]
+            }
+          }
+        },
+        "required": ["factorSets"]
+      }
+    },
+    "parameters": {}
+  },
+  "paths": {
+    "/v1/health": {
+      "get": {
+        "summary": "Whether the API and its database answer",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Both answer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": ["ok"]
+                    }
+                  },
+                  "required": ["status"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/session": {
+      "post": {
+        "summary": "Sign in",
+        "security": [],
+        "requestBody": {
+          "description": "Email and password",
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Credentials"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Signed in; the session is in a cookie",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Session"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unknown address or wrong password",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "summary": "Who is signed in",
+        "responses": {
+          "200": {
+            "description": "The session",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Session"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Sign out",
+        "responses": {
+          "204": {
+            "description": "Signed out"
+          }
+        }
+      }
+    },
+    "/v1/shipments": {
+      "post": {
+        "summary": "Create or correct a shipment, and calculate it",
+        "description": "Send the whole shipment. The same content again changes nothing, so a retry is safe. A leg that is no longer listed is removed from the current totals.",
+        "requestBody": {
+          "description": "The shipment",
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShipmentInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Saved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SavedShipment"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Not a valid shipment",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The role may not write",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/shipments/{id}/lineage": {
+      "get": {
+        "summary": "Everything behind a shipment's numbers",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": ["integer", "null"],
+              "minimum": 0,
+              "maximum": 2147483647,
+              "description": "A publication number from an earlier report"
+            },
+            "required": false,
+            "description": "A publication number from an earlier report",
+            "name": "seq",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "description": "The ledger as it stood at this moment"
+            },
+            "required": false,
+            "description": "The ledger as it stood at this moment",
+            "name": "as_of",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Inputs, method, factors and sources for each leg",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Lineage"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such shipment at that point",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/emissions": {
+      "get": {
+        "summary": "Totals, now or at an earlier point",
+        "parameters": [
+          {
+            "schema": {
+              "type": ["integer", "null"],
+              "minimum": 0,
+              "maximum": 2147483647,
+              "description": "A publication number from an earlier report"
+            },
+            "required": false,
+            "description": "A publication number from an earlier report",
+            "name": "seq",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "description": "The ledger as it stood at this moment"
+            },
+            "required": false,
+            "description": "The ledger as it stood at this moment",
+            "name": "as_of",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": ["customer", "lane", "mode", "month"],
+              "default": "customer"
+            },
+            "required": false,
+            "name": "group_by",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "example": "2026-03-01",
+              "description": "First activity date"
+            },
+            "required": false,
+            "description": "First activity date",
+            "name": "from",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "example": "2026-03-01",
+              "description": "Activity dates before this day"
+            },
+            "required": false,
+            "description": "Activity dates before this day",
+            "name": "to",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Totals and groups",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmissionsReport"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such publication",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/emissions/changes": {
+      "get": {
+        "summary": "What changed between two reports, and why",
+        "parameters": [
+          {
+            "schema": {
+              "type": ["integer", "null"],
+              "minimum": 0,
+              "maximum": 2147483647
+            },
+            "required": false,
+            "name": "from_seq",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "required": false,
+            "name": "from_as_of",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": ["integer", "null"],
+              "minimum": 0,
+              "maximum": 2147483647
+            },
+            "required": false,
+            "name": "to_seq",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "required": false,
+            "name": "to_as_of",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 500,
+              "default": 100
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The changed legs, largest difference first",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChangeReport"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such publication",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/factor-sets": {
+      "get": {
+        "summary": "The emission factor sets, with their sources and licences",
+        "responses": {
+          "200": {
+            "description": "All sets, replaced ones included",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FactorSets"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "webhooks": {}
+}

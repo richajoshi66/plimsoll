@@ -25,6 +25,8 @@ packages/db/               # PostgreSQL 18: schema, writing and reading the ledg
 ├── src/ledger.ts          # calculate first, publish last
 ├── src/reports.ts         # totals, changes and lineage, pinned to a publication number
 └── scripts/dev-db.ts      # the project's own local cluster, in .data/pg
+apps/api/                  # Hono API; openapi.json is generated from src/schemas.ts and the routes
+└── test/isolation.test.ts # every operation in the document, tried by the wrong people
 tools/                     # Python: extract_factors.py, check_vectors.py
 scripts/architecture.test.ts  # the canaries: one deliberately bad snippet per rule
 ```
@@ -47,6 +49,9 @@ scripts/architecture.test.ts  # the canaries: one deliberately bad snippet per r
 | 12 | A total at a publication number never changes, whatever is superseded or committed later | `packages/db/test/time-travel.test.ts` |
 | 13 | The ledger is append-only, a closed publication takes no entries, and a leg's history cannot branch | `packages/db/test/guards.test.ts` |
 | 14 | Every table with tenant data has forced row-level security, and the tests run as the application's role | `packages/db/test/guards.test.ts` |
+| 15 | The API holds no SQL | ESLint `api-has-no-sql`, with canaries |
+| 16 | Every operation needs a session unless listed as public, and shows nothing of another tenant | `apps/api/test/isolation.test.ts` |
+| 17 | `openapi.json` matches the code | `apps/api/test/api.test.ts` |
 
 ## Practice
 
@@ -58,4 +63,5 @@ scripts/architecture.test.ts  # the canaries: one deliberately bad snippet per r
 - Never edit `packages/factors/data` by hand. Change `tools/extract_factors.py` and run it; `--check` compares with the sources.
 - Cite the GLEC Framework section beside each rule of the method. Do not copy its tables or examples.
 - Database tests share one database per run. A check that creates tables, or locks whole ones as `TRUNCATE` does, goes in `withFreshDatabase`, or it interferes with other files.
+- After changing a route or schema: `pnpm --filter @plimsoll/api openapi && pnpm format`.
 - When you add a rule that protects a number, break it on purpose once and see a test fail.

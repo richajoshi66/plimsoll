@@ -58,6 +58,12 @@ const canaries: [rule: string, name: string, code: string][] = [
   ["exact-arithmetic", "rounds with Math", `export const r = (x: never) => Math.round(x);\n`],
 ];
 
+const API = "apps/api/src/routes/canary.ts";
+const apiCanaries: [name: string, code: string][] = [
+  ["imports the driver", `import pg from "pg";\nexport const p = pg;\n`],
+  ["runs a query", `export const q = (pool: any) => pool.query("SELECT 1");\n`],
+];
+
 const allowed: [name: string, path: string, code: string][] = [
   [
     "the engine hashes",
@@ -66,6 +72,7 @@ const allowed: [name: string, path: string, code: string][] = [
   ],
   ["the engine imports its own files", FILE, `import { x } from "../model.ts";\nexport { x };\n`],
   ["the engine uses BigInt", FILE, `export const n = (s: string) => BigInt(s) * 10n;\n`],
+  ["the API reads a query string", API, `export const q = (c: any) => c.req.valid("query");\n`],
   ["a script reads the clock", "scripts/canary.ts", `export const t = () => Date.now();\n`],
 ];
 
@@ -79,11 +86,19 @@ void describe("architecture rules", () => {
       );
     });
   }
+  for (const [name, code] of apiCanaries) {
+    void it(`api-has-no-sql catches: the API ${name}`, async () => {
+      const messages = await messagesFor(API, code);
+      assert.ok(messages.some((message) => message.includes("api-has-no-sql")));
+    });
+  }
   for (const [name, path, code] of allowed) {
     void it(`allows: ${name}`, async () => {
       const messages = await messagesFor(path, code);
       assert.deepEqual(
-        messages.filter((message) => /engine-is-pure|exact-arithmetic/.test(message)),
+        messages.filter((message) =>
+          /engine-is-pure|exact-arithmetic|api-has-no-sql/.test(message),
+        ),
         [],
       );
     });

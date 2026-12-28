@@ -7,14 +7,6 @@ import type { TestProject } from "vitest/node";
 import { startCluster } from "../../scripts/dev-db.ts";
 import { createDatabase, createPool, createRoles, migrate } from "../../src/index.ts";
 
-declare module "vitest" {
-  interface ProvidedContext {
-    adminUrl: string;
-    ownerUrl: string;
-    appUrl: string;
-  }
-}
-
 export default async function setup(project: TestProject): Promise<() => Promise<void>> {
   const adminUrl = process.env["PLIMSOLL_TEST_ADMIN_URL"] ?? (await startCluster());
   const name = `plimsoll_test_${process.pid}_${Date.now()}`;

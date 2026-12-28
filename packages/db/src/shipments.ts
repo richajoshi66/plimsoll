@@ -8,6 +8,7 @@ import {
 } from "@plimsoll/engine";
 
 import { one, type Pool, transaction, type Tx, withTenant } from "./client.ts";
+import { LedgerError } from "./errors.ts";
 import {
   calculateAndPublish,
   type Published,
@@ -64,7 +65,8 @@ async function save(
   actor: string | null,
 ): Promise<SavedShipment> {
   const references = new Set(input.legs.map((leg) => leg.id));
-  if (references.size !== input.legs.length) throw new RangeError("two legs share a reference");
+  if (references.size !== input.legs.length)
+    throw new LedgerError("duplicate_leg", "two legs share a reference");
 
   // Two senders of one shipment take turns; other shipments are not held up.
   await tx.query("SELECT pg_advisory_xact_lock(hashtextextended($1, 0))", [

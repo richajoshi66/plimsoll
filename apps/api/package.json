@@ -1,0 +1,30 @@
+{
+  "name": "@plimsoll/api",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/app.ts"
+  },
+  "scripts": {
+    "dev": "node scripts/dev.ts",
+    "openapi": "node scripts/openapi.ts",
+    "start": "node src/server.ts",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run --coverage"
+  },
+  "dependencies": {
+    "@hono/node-server": "^2.2.0",
+    "@hono/zod-openapi": "^1.7.2",
+    "@plimsoll/db": "workspace:*",
+    "@plimsoll/engine": "workspace:*",
+    "hono": "^5.0.6",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@plimsoll/factors": "workspace:*",
+    "@types/node": "^26.6.12",
+    "@vitest/coverage-v8": "^5.1.2",
+    "vitest": "^5.1.2"
+  }
+}
