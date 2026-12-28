@@ -1,3 +1,6 @@
 packages:
   - packages/*
   - apps/*
+# Next's optional image library. The app has no raster images.
+ignoredOptionalDependencies:
+  - sharp

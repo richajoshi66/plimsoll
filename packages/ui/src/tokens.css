@@ -1,0 +1,63 @@
+/*
+ * Every colour, size and typeface in the product. No other file may contain a colour: the check
+ * `no-raw-colours` in scripts/architecture.test.ts reads all of them.
+ *
+ * Two colours carry meaning and are used for nothing else:
+ *   --load    the load line: which moment of the ledger you are reading
+ *   --warn    something has no number
+ */
+:root {
+  color-scheme: light dark;
+
+  --paper: #edf2f3;
+  --surface: #fbfdfd;
+  --ink: #0f2a33;
+  --ink-soft: #48606a;
+  --rule: #c9d5d9;
+  --rule-strong: #7d929b;
+  --sea: #0a5c7a;
+  --sea-soft: #d5e6ed;
+  --on-sea: #ffffff;
+  --load: #a8321f;
+  --load-soft: #f6e0dc;
+  --warn: #7a4f00;
+  --warn-soft: #faecce;
+
+  --text: "Barlow", system-ui, sans-serif;
+  --figures: "Barlow Semi Condensed", "Barlow", system-ui, sans-serif;
+  --code: ui-monospace, "Cascadia Mono", Consolas, monospace;
+
+  --size-small: 0.875rem;
+  --size-body: 1rem;
+  --size-lead: 1.25rem;
+  --size-title: 1.75rem;
+  --size-hero: clamp(2.75rem, 7vw, 4.75rem);
+
+  --s1: 0.25rem;
+  --s2: 0.5rem;
+  --s3: 0.75rem;
+  --s4: 1rem;
+  --s5: 1.5rem;
+  --s6: 2.5rem;
+  --s7: 4rem;
+  --radius: 3px;
+  --page: 74rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #0b1a20;
+    --surface: #11252d;
+    --ink: #e4edef;
+    --ink-soft: #a3b7be;
+    --rule: #28434d;
+    --rule-strong: #6d8690;
+    --sea: #63b7d6;
+    --sea-soft: #17394a;
+    --on-sea: #08212b;
+    --load: #f28b73;
+    --load-soft: #43211b;
+    --warn: #e9bb60;
+    --warn-soft: #3a2d10;
+  }
+}

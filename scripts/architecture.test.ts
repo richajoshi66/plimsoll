@@ -6,6 +6,8 @@
  * Run with: pnpm check:architecture
  */
 import assert from "node:assert/strict";
+import { globSync } from "node:fs";
+import { readFile } from "node:fs/promises";
 import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 
@@ -64,6 +66,33 @@ const apiCanaries: [name: string, code: string][] = [
   ["runs a query", `export const q = (pool: any) => pool.query("SELECT 1");\n`],
 ];
 
+const PAGE = "apps/web/src/app/canary.tsx";
+const webCanaries: [rule: string, name: string, code: string][] = [
+  [
+    "web-uses-the-api",
+    "imports the database",
+    `import { x } from "@plimsoll/db";\nexport { x };\n`,
+  ],
+  [
+    "web-uses-the-api",
+    "reaches into the API's files",
+    `import { x } from "../../../../apps/api/src/app.ts";\nexport { x };\n`,
+  ],
+  ["web-uses-the-api", "fetches for itself", `export const f = () => fetch("/v1/emissions");\n`],
+  ["no-raw-colours", "writes a hex colour", `export const c = <path fill="#a8321f" />;\n`],
+  ["no-raw-colours", "writes a colour function", "export const c = `rgb(1 2 3)`;\n"],
+  ["no-raw-colours", "sets a style", `export const s = <p style={{ margin: 1 }} />;\n`],
+];
+
+/** Style sheets are not linted by ESLint, so the same rule reads them here. */
+const COLOUR =
+  /#[0-9a-f]{3,8}\b|\b(?:rgb|hsl|hwb|lab|lch|oklab|oklch|color)a?\(|:\s*(?:white|black|red|gr[ae]y|blue|green)\b/i;
+const rawColours = (css: string): string[] =>
+  css
+    .replace(/\/\*[\s\S]*?\*\//g, "")
+    .split("\n")
+    .filter((line) => COLOUR.test(line));
+
 const allowed: [name: string, path: string, code: string][] = [
   [
     "the engine hashes",
@@ -73,6 +102,7 @@ const allowed: [name: string, path: string, code: string][] = [
   ["the engine imports its own files", FILE, `import { x } from "../model.ts";\nexport { x };\n`],
   ["the engine uses BigInt", FILE, `export const n = (s: string) => BigInt(s) * 10n;\n`],
   ["the API reads a query string", API, `export const q = (c: any) => c.req.valid("query");\n`],
+  ["a page links to a place in itself", PAGE, `export const a = <a href="#main">Skip</a>;\n`],
   ["a script reads the clock", "scripts/canary.ts", `export const t = () => Date.now();\n`],
 ];
 
@@ -92,12 +122,36 @@ void describe("architecture rules", () => {
       assert.ok(messages.some((message) => message.includes("api-has-no-sql")));
     });
   }
+  for (const [rule, name, code] of webCanaries) {
+    void it(`${rule} catches: a page ${name}`, async () => {
+      const messages = await messagesFor(PAGE, code);
+      assert.ok(messages.some((message) => message.includes(rule)));
+    });
+  }
+  void it("no-raw-colours catches a colour in a style sheet, and finds none in ours", async () => {
+    for (const bad of [
+      "a { color: #fff; }",
+      "a {\n  background: rgb(1 2 3);\n}",
+      "a { color: red; }",
+    ]) {
+      assert.equal(rawColours(bad).length, 1, bad);
+    }
+    const root = fileURLToPath(new URL("..", import.meta.url));
+    const files = globSync("{apps,packages}/*/src/**/*.css", { cwd: root });
+    const checked = files.filter((file) => !file.endsWith("tokens.css"));
+    assert.ok(checked.length >= 2, "the style sheets were not found");
+    for (const file of checked) {
+      assert.deepEqual(rawColours(await readFile(`${root}/${file}`, "utf8")), [], file);
+    }
+  });
   for (const [name, path, code] of allowed) {
     void it(`allows: ${name}`, async () => {
       const messages = await messagesFor(path, code);
       assert.deepEqual(
         messages.filter((message) =>
-          /engine-is-pure|exact-arithmetic|api-has-no-sql/.test(message),
+          /engine-is-pure|exact-arithmetic|api-has-no-sql|web-uses-the-api|no-raw-colours/.test(
+            message,
+          ),
         ),
         [],
       );

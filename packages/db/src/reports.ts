@@ -1,5 +1,5 @@
 /** Reading the ledger. Every report is pinned to one publication number and returns it. */
-import { decimal, Rational, toFixedHalfEven } from "@plimsoll/engine";
+import { decimal, Rational, sumKg, toFixedHalfEven } from "@plimsoll/engine";
 import pg from "pg";
 
 import { one, type Pool, type Tx, withTenant } from "./client.ts";
@@ -359,6 +359,8 @@ export interface Lineage {
   readonly customer: { readonly externalId: string; readonly name: string };
   readonly origin: string;
   readonly destination: string;
+  /** Null unless every leg has a total: a part is never shown as the whole. */
+  readonly wtwCo2eKg: string | null;
   readonly legs: readonly LineageLeg[];
 }
 
@@ -378,7 +380,8 @@ export const lineage = (
   withTenant(pool, tenantId, async (tx) => {
     const pinned = await pin(tx, seq);
     const { rows } = await tx.query<
-      LineageLeg & Omit<Lineage, "legs" | "seq" | "id"> & { readonly shipmentId: string }
+      LineageLeg &
+        Omit<Lineage, "legs" | "seq" | "id" | "wtwCo2eKg"> & { readonly shipmentId: string }
     >(
       `SELECT sh.id AS "shipmentId", sh.external_id AS "externalId",
               jsonb_build_object('externalId', c.external_id, 'name', c.name) AS customer,
@@ -409,6 +412,7 @@ export const lineage = (
     );
     const [first] = rows;
     if (!first) return null;
+    const totals = rows.flatMap((leg) => (leg.wtwCo2eKg === null ? [] : [leg.wtwCo2eKg]));
     return {
       id: first.shipmentId,
       externalId: first.externalId,
@@ -416,6 +420,7 @@ export const lineage = (
       customer: first.customer,
       origin: first.origin,
       destination: first.destination,
+      wtwCo2eKg: totals.length === rows.length ? sumKg(totals) : null,
       legs: rows.map(
         ({
           shipmentId: _id,

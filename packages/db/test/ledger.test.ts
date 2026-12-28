@@ -215,9 +215,26 @@ describe("recalculation", () => {
       after: { ttwCo2eKg: "120.000000", ttwFactorId: `${family}-2025-r2/ttw` },
     });
     const then = await lineage(app, tenant, id, 1);
+    // 2 x (100 + 20) kg, and 20 kg more for the one leg in the period.
+    expect(then?.wtwCo2eKg).toBe("240.000000");
+    expect((await lineage(app, tenant, id))?.wtwCo2eKg).toBe("260.000000");
     expect(then?.legs[0]?.ttw?.factor).toMatchObject({ value: "0.1", validFrom: "2025-01-01" });
     expect(then?.legs[0]?.ttw?.factor.set).toMatchObject({ publisher: "SYNTHETIC" });
   });
+});
+
+describe("a shipment's own total", () => {
+  it.each(["synthetic/unknown", "synthetic/burnt-only"])(
+    "is missing when one leg has none: %s",
+    async (category) => {
+      const { tenant } = await newTenant(owner);
+      const legs = [leg("1", "10"), leg("2", "10", { category })];
+      const { id } = await saveShipment(app, tenant, shipment({ legs }));
+      const found = await lineage(app, tenant, id);
+      expect(found?.legs[0]?.wtwCo2eKg).toBe("120.000000");
+      expect(found?.wtwCo2eKg).toBeNull();
+    },
+  );
 });
 
 describe("changes", () => {

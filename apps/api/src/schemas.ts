@@ -275,6 +275,7 @@ export const Lineage = z
     customer: z.object({ externalId: z.string(), name: z.string() }),
     origin: z.string(),
     destination: z.string(),
+    wtwCo2eKg: kg.nullable().openapi({ description: "Null unless every leg has a total" }),
     legs: z.array(
       z.object({
         leg: z.string(),

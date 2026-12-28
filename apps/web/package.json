@@ -1,0 +1,32 @@
+{
+  "name": "@plimsoll/web",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "api-types": "openapi-typescript ../api/openapi.json -o src/lib/api-types.ts",
+    "build": "node scripts/next.ts build",
+    "dev": "node scripts/next.ts dev -p 0",
+    "start": "node scripts/next.ts start -p 0",
+    "typecheck": "node scripts/next.ts typegen && tsc --noEmit -p tsconfig.json",
+    "test": "vitest run --coverage",
+    "e2e": "playwright test"
+  },
+  "dependencies": {
+    "@plimsoll/ui": "workspace:*",
+    "next": "^16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "server-only": "^0.0.1"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@vitest/coverage-v8": "^5.1.2",
+    "openapi-typescript": "^7.13.0",
+    "vitest": "^5.1.2"
+  }
+}
