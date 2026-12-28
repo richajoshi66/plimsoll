@@ -690,6 +690,78 @@
           }
         },
         "required": ["factorSets"]
+      },
+      "Period": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "format": "date",
+            "example": "2026-03-01",
+            "description": "First activity date"
+          },
+          "to": {
+            "type": "string",
+            "format": "date",
+            "example": "2026-03-01",
+            "description": "Activity dates before this day"
+          }
+        },
+        "required": ["from", "to"],
+        "additionalProperties": false
+      },
+      "CalcRun": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "from": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["queued", "running", "succeeded", "failed"]
+          },
+          "factorSetIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "calculated": {
+            "type": "integer"
+          },
+          "written": {
+            "type": "integer"
+          },
+          "seq": {
+            "type": ["integer", "null"],
+            "description": "The publication this made; null when nothing changed, or not finished"
+          },
+          "runHash": {
+            "type": ["string", "null"]
+          },
+          "error": {
+            "type": ["string", "null"]
+          }
+        },
+        "required": [
+          "id",
+          "from",
+          "to",
+          "status",
+          "factorSetIds",
+          "calculated",
+          "written",
+          "seq",
+          "runHash",
+          "error"
+        ]
       }
     },
     "parameters": {}
@@ -1066,6 +1138,90 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/FactorSets"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/calc-runs": {
+      "post": {
+        "summary": "Recalculate a period with the factor sets in use now",
+        "description": "Runs in the background. All changes are published together, so a report sees either none or all of them. Legs whose result is the same get no new entry.",
+        "requestBody": {
+          "description": "Activity dates",
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Period"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Started",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  },
+                  "required": ["id"]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The role may not write",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/calc-runs/{id}": {
+      "get": {
+        "summary": "Progress and outcome of a recalculation",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The run",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CalcRun"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such run",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
                 }
               }
             }

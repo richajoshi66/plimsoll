@@ -12,11 +12,11 @@ import {
   loadFactorSets,
   migrate,
   readFactors,
-  recalculate,
   saveShipment,
   transaction,
 } from "../src/index.ts";
 import {
+  recalculate,
   correctFactors,
   leg,
   newTenant,
@@ -67,7 +67,7 @@ describe("migrations", () => {
     await createRoles(admin); // again: no effect
     await withFreshDatabase(admin, async (fresh) => {
       const runs = await Promise.all([migrate(fresh), migrate(fresh)]);
-      expect(runs.flat()).toEqual(["0001_ledger.sql", "0002_auth.sql"]);
+      expect(runs.flat()).toEqual(["0001_ledger.sql", "0002_auth.sql", "0003_jobs.sql"]);
     });
   });
 
@@ -178,9 +178,9 @@ describe("recalculation", () => {
     }
     const first = await recalculate(app, tenant, YEAR);
     const second = await recalculate(app, tenant, YEAR);
-    expect(first).toEqual({ seq: null, written: 0, unchanged: 5, runHash: first.runHash });
+    expect(first).toMatchObject({ status: "succeeded", seq: null, written: 0, calculated: 5 });
     expect(first.runHash).toMatch(/^[0-9a-f]{64}$/);
-    expect(second).toEqual(first);
+    expect(second.runHash).toBe(first.runHash);
   });
 
   it("gives another tenant with the same shipments the same run hash", async () => {
@@ -196,7 +196,7 @@ describe("recalculation", () => {
     const { id } = await saveShipment(app, tenant, shipment({ legs }));
     await correctFactors(owner, family, "0.12");
     const run = await recalculate(app, tenant, { from: "2025-06-01", to: "2025-07-01" });
-    expect(run).toMatchObject({ seq: 2, written: 1, unchanged: 0 });
+    expect(run).toMatchObject({ seq: 2, written: 1, calculated: 1 });
 
     const report = await changes(app, tenant, 1, "latest");
     expect(report).toMatchObject({ changedLegs: 1, ttwDeltaKg: "20.000000" });

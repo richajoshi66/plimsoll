@@ -11,14 +11,14 @@ import {
   saveShipment,
   withTenant,
 } from "../src/index.ts";
-import { newTenant, pools, shipment, withFreshDatabase } from "./support/db.ts";
+import { newTenant, pools, recalculate, shipment, withFreshDatabase } from "./support/db.ts";
 
 const { app, owner, admin } = pools();
 
 /** Tables that hold no tenant's data. A new table must be isolated or be added here on purpose. */
 const SHARED = ["emission_factors", "factor_sets", "schema_migrations"];
 /** Tables the application reaches through functions only. */
-const CLOSED = ["memberships", "sessions", "users"];
+const CLOSED = ["jobs", "memberships", "sessions", "users"];
 
 describe("the roles", () => {
   it("under test are the ones that serve requests: no superuser, no bypass, no ownership", async () => {
@@ -66,6 +66,12 @@ describe("row-level security", () => {
     const a = await newTenant(owner);
     const b = await newTenant(owner);
     await saveShipment(app, a.tenant, shipment());
+    await recalculate(app, a.tenant, { from: "2025-01-01", to: "2026-01-01" });
+    // Results are deleted once published, so put one back to have something to hide.
+    await withTenant(app, a.tenant, (tx) =>
+      tx.query(`INSERT INTO calc_results (tenant_id, run_id, leg_id, supersedes_id)
+                SELECT r.tenant_id, r.id, e.leg_id, e.id FROM calc_runs r, ledger_entries e`),
+    );
     const tables = await tenantTables();
     expect(tables.length).toBeGreaterThanOrEqual(8);
     for (const table of tables) {

@@ -27,6 +27,7 @@ const QUERY: Record<string, string> = { "GET /v1/emissions/changes": "?from_seq=
 const BODY: Record<string, unknown> = {
   "POST /v1/session": { email: "nobody@example.invalid", password: "x" },
   "POST /v1/shipments": shipment({ legs: [leg("1", "1")] }),
+  "POST /v1/calc-runs": { from: "2025-01-01", to: "2026-01-01" },
 };
 
 const MARK = "BELONGS-TO-A";
@@ -60,12 +61,20 @@ describe("with another tenant's session", () => {
     async (name, { method, path, hasBody }) => {
       const [a, b] = await Promise.all([newClient(), newClient("admin")]);
       const { id } = await read<{ id: string }>(await a.call("POST", "/v1/shipments", secret));
+      const run = await read<{ id: string }>(
+        await a.call("POST", "/v1/calc-runs", BODY["POST /v1/calc-runs"]),
+      );
+      const own = path.startsWith("/v1/calc-runs") ? run.id : id;
+      if (path.includes("{")) {
+        // The identifier must be a real one of A's, or the check below would prove nothing.
+        expect((await a.call(method, path.replace(/\{\w+\}/g, own))).status).toBe(200);
+      }
       const before = await read(await a.call("GET", "/v1/emissions"));
       if (hasBody) expect(BODY, "add a body for this operation").toHaveProperty([name]);
 
       const target = (value: string): string =>
         path.replace(/\{\w+\}/g, value) + (QUERY[name] ?? "");
-      const response = await b.call(method, target(id), BODY[name]);
+      const response = await b.call(method, target(own), BODY[name]);
       const text = await response.text();
       expect(response.status).toBeLessThan(500);
       expect(text).not.toContain(MARK);

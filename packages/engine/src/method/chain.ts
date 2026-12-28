@@ -33,4 +33,8 @@ export function calculateChain(
 
 /** One hash for a whole run. Results are sorted first, so the order of work does not matter. */
 export const runHash = (results: readonly Calculated[]): string =>
-  sha256(results.map((result) => result.resultHash).sort());
+  runHashOf(results.map((result) => result.resultHash));
+
+/** The same, from result hashes that were stored. */
+export const runHashOf = (resultHashes: readonly string[]): string =>
+  sha256([...resultHashes].sort());
