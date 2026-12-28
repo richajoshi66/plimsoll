@@ -224,6 +224,27 @@ describe("publications", () => {
   });
 });
 
+describe("a shipment saved while something else publishes", () => {
+  it("is calculated again on top of what was published", async () => {
+    const { tenant } = await newTenant(owner);
+    await saveShipment(app, tenant, shipment());
+    const other = await openTransaction(app, tenant);
+    await publish(other);
+    // This save has read entry 1 as the current one, and waits for the lock.
+    const saving = saveShipment(app, tenant, shipment({ legs: [leg("1", "20")] }));
+    await untilBlockedBy(other);
+    await other.query(`
+      INSERT INTO ledger_entries
+      SELECT (jsonb_populate_record(e, jsonb_build_object(
+               'id', uuidv7(), 'seq', 2, 'supersedes_id', e.id))).* FROM ledger_entries e`);
+    await other.query("COMMIT");
+    other.release();
+    expect((await saving).seq).toBe(3);
+    expect(await totalAt(tenant, 2)).toBe("100.000000");
+    expect(await totalAt(tenant, 3)).toBe("200.000000");
+  });
+});
+
 describe("any history", () => {
   type Step = { legs: (number | null)[] };
   const step: fc.Arbitrary<Step> = fc.record({

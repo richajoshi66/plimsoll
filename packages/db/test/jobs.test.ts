@@ -146,6 +146,25 @@ describe("the queue", () => {
       expect([gaveUp, await waiting(owner)]).toEqual([1, 0]);
     }));
 
+  it("waits longer after each failure, and keeps the reason", () =>
+    withQueue(async ({ owner, app, tenant }) => {
+      await enqueue(app, tenant);
+      // eslint-disable-next-line @typescript-eslint/prefer-promise-reject-errors -- on purpose
+      const handlers = handler(() => Promise.reject("not even an Error"));
+      const waits: number[] = [];
+      for (let i = 0; i < 3; i += 1) {
+        await runNextJob({ pool: app, handlers, log: quiet.log });
+        expect(await runNextJob({ pool: app, handlers, log: quiet.log })).toBe(false);
+        const { rows } = await owner.query<{ wait: number; last_error: string }>(
+          "SELECT round(extract(epoch FROM run_at - now()))::integer AS wait, last_error FROM jobs",
+        );
+        expect(rows[0]?.last_error).toBe("not even an Error");
+        waits.push(rows[0]!.wait);
+        await owner.query("UPDATE jobs SET run_at = now()");
+      }
+      expect(waits).toEqual([2, 4, 8]);
+    }));
+
   it("stops between two steps when asked, and leaves the rest for later", () =>
     withQueue(async ({ owner, app, tenant }) => {
       await enqueue(app, tenant);
