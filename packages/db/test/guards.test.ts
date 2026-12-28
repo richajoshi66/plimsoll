@@ -4,11 +4,13 @@ import { describe, expect, it } from "vitest";
 import {
   assertIsolatedRole,
   createDatabase,
+  createImport,
   emissions,
   lineage,
   migrate,
   type Pool,
   saveShipment,
+  stageRows,
   withTenant,
 } from "../src/index.ts";
 import { newTenant, pools, recalculate, shipment, withFreshDatabase } from "./support/db.ts";
@@ -71,6 +73,12 @@ describe("row-level security", () => {
     await withTenant(app, a.tenant, (tx) =>
       tx.query(`INSERT INTO calc_results (tenant_id, run_id, leg_id, supersedes_id)
                 SELECT r.tenant_id, r.id, e.leg_id, e.id FROM calc_runs r, ledger_entries e`),
+    );
+    const file = await createImport(app, a.tenant, "a.csv");
+    await stageRows(app, a.tenant, file, [{ line: 2, cells: {} }]);
+    await withTenant(app, a.tenant, (tx) =>
+      tx.query(`INSERT INTO import_errors (tenant_id, import_id, n, line, message)
+                SELECT tenant_id, id, 1, 2, 'x' FROM imports`),
     );
     const tables = await tenantTables();
     expect(tables.length).toBeGreaterThanOrEqual(8);
